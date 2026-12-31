@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: lovetogether
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    region: singapore
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ConnectionStrings__PostgreSql
+        sync: false
+      - key: Jwt__Key
+        generateValue: true
+      - key: Jwt__Issuer
+        value: LoveTogether.Api
+      - key: Jwt__Audience
+        value: LoveTogether.Web
+      - key: WebPush__Subject
+        sync: false
+      - key: WebPush__PublicKey
+        sync: false
+      - key: WebPush__PrivateKey
+        sync: false
+      - key: PasswordManagement__SetupKey
+        generateValue: true
+      - key: Gifts__ManagerUserId
+        sync: false
