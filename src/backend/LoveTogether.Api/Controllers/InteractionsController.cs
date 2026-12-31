@@ -18,20 +18,23 @@ public sealed class InteractionsController(
     AppDbContext db,
     IHubContext<LoveHub> hub,
     WebPushService webPushService,
-    ILogger<InteractionsController> logger) : ControllerBase
+    ILogger<InteractionsController> logger
+) : ControllerBase
 {
     /// <summary>
     /// Lấy lịch sử tương tác của người dùng hiện tại.
     /// Bao gồm cả tương tác gửi đi và nhận vào.
     /// </summary>
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<InteractionDto>>> GetHistory([FromQuery] int take = 50)
+    public async Task<ActionResult<IReadOnlyList<InteractionDto>>> GetHistory(
+        [FromQuery] int take = 50
+    )
     {
         var userId = User.GetUserId();
         take = Math.Clamp(take, 1, 100);
 
-        var items = await db.Interactions
-            .AsNoTracking()
+        var items = await db
+            .Interactions.AsNoTracking()
             .Include(x => x.Sender)
             .Include(x => x.Receiver)
             .Where(x => x.SenderId == userId || x.ReceiverId == userId)
@@ -52,24 +55,22 @@ public sealed class InteractionsController(
     /// </summary>
     [HttpGet("unread")]
     public async Task<ActionResult<IReadOnlyList<InteractionDto>>> GetUnread(
-        [FromQuery] int take = 50)
+        [FromQuery] int take = 50
+    )
     {
         var userId = User.GetUserId();
         take = Math.Clamp(take, 1, 100);
 
-        var items = await db.Interactions
-            .AsNoTracking()
+        var items = await db
+            .Interactions.AsNoTracking()
             .Include(x => x.Sender)
             .Include(x => x.Receiver)
-            .Where(x =>
-                x.ReceiverId == userId &&
-                !x.IsRead)
+            .Where(x => x.ReceiverId == userId && !x.IsRead)
             .OrderBy(x => x.CreatedAt)
             .Take(take)
             .ToListAsync();
 
-        return Ok(items.Select(ToDto).ToList()
-        );
+        return Ok(items.Select(ToDto).ToList());
     }
 
     [HttpGet("unread-count")]
@@ -95,15 +96,17 @@ public sealed class InteractionsController(
         if (request.Message?.Trim().Length > 500)
             return BadRequest(new { message = "Lời nhắn tối đa 500 ký tự." });
 
-        var interactionType = await db.InteractionTypes
-            .AsNoTracking()
+        var interactionType = await db
+            .InteractionTypes.AsNoTracking()
             .SingleOrDefaultAsync(x => x.Code == type && x.IsActive);
 
         if (interactionType is null)
-            return BadRequest(new { message = "Loại tương tác không tồn tại hoặc đã bị tắt trong PostgreSQL." });
+            return BadRequest(
+                new { message = "Loại tương tác không tồn tại hoặc đã bị tắt trong PostgreSQL." }
+            );
 
-        var couple = await db.Couples
-            .Include(x => x.User1)
+        var couple = await db
+            .Couples.Include(x => x.User1)
             .Include(x => x.User2)
             .SingleOrDefaultAsync(x => x.User1Id == userId || x.User2Id == userId);
 
@@ -111,16 +114,10 @@ public sealed class InteractionsController(
             return BadRequest(new { message = "Tài khoản chưa được ghép đôi." });
 
         if (type == "flower" && !couple.FlowerEnabled)
-            return BadRequest(new
-            {
-                message = "Tính năng tặng hoa đang tạm tắt."
-            });
+            return BadRequest(new { message = "Tính năng tặng hoa đang tạm tắt." });
 
         if (type == "firework" && !couple.FireworkEnabled)
-            return BadRequest(new
-            {
-                message = "Tính năng pháo hoa đang tạm tắt."
-            });
+            return BadRequest(new { message = "Tính năng pháo hoa đang tạm tắt." });
 
         var sender = couple.User1Id == userId ? couple.User1 : couple.User2;
         var receiver = couple.User1Id == userId ? couple.User2 : couple.User1;
@@ -131,13 +128,13 @@ public sealed class InteractionsController(
             SenderId = sender.Id,
             ReceiverId = receiver.Id,
             Type = type,
-            Message = (string.IsNullOrWhiteSpace(request.Message) ? interactionType.DefaultMessage : request.Message.Trim()).Replace(
-                    "{sender}",
-                    sender.DisplayName,
-                    StringComparison.OrdinalIgnoreCase
-                ),
+            Message = (
+                string.IsNullOrWhiteSpace(request.Message)
+                    ? interactionType.DefaultMessage
+                    : request.Message.Trim()
+            ).Replace("{sender}", sender.DisplayName, StringComparison.OrdinalIgnoreCase),
             IsRead = false,
-            CreatedAt = DateTime.UtcNow
+            CreatedAt = DateTime.UtcNow,
         };
 
         db.Interactions.Add(interaction);
@@ -162,7 +159,9 @@ public sealed class InteractionsController(
     public async Task<IActionResult> MarkRead(Guid id)
     {
         var userId = User.GetUserId();
-        var interaction = await db.Interactions.SingleOrDefaultAsync(x => x.Id == id && x.ReceiverId == userId);
+        var interaction = await db.Interactions.SingleOrDefaultAsync(x =>
+            x.Id == id && x.ReceiverId == userId
+        );
         if (interaction is null)
             return NotFound();
 
@@ -175,7 +174,9 @@ public sealed class InteractionsController(
     public async Task<IActionResult> MarkAllRead()
     {
         var userId = User.GetUserId();
-        var unread = await db.Interactions.Where(x => x.ReceiverId == userId && !x.IsRead).ToListAsync();
+        var unread = await db
+            .Interactions.Where(x => x.ReceiverId == userId && !x.IsRead)
+            .ToListAsync();
         foreach (var item in unread)
             item.IsRead = true;
 
@@ -183,12 +184,20 @@ public sealed class InteractionsController(
         return NoContent();
     }
 
-    private static InteractionDto ToDto(Interaction x) => new(
-        x.Id,
-        x.Type,
-        x.Message,
-        x.CreatedAt,
-        x.IsRead,
-        new UserDto(x.Sender.Id, x.Sender.Username, x.Sender.DisplayName, x.Sender.Avatar),
-        new UserDto(x.Receiver.Id, x.Receiver.Username,x.Receiver.DisplayName, x.Receiver.Avatar),x.ScheduledGiftId);
+    private static InteractionDto ToDto(Interaction x) =>
+        new(
+            x.Id,
+            x.Type,
+            x.Message,
+            x.CreatedAt,
+            x.IsRead,
+            new UserDto(x.Sender.Id, x.Sender.Username, x.Sender.DisplayName, x.Sender.Avatar),
+            new UserDto(
+                x.Receiver.Id,
+                x.Receiver.Username,
+                x.Receiver.DisplayName,
+                x.Receiver.Avatar
+            ),
+            x.ScheduledGiftId
+        );
 }

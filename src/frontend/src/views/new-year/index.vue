@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  watch,
+} from "vue";
 import api from "../../services/api";
 import { resolveMediaUrl } from "../../utils/media";
 import { getApiErrorMessage } from "../../types/api";
@@ -32,13 +39,25 @@ const journeyOrder: StageKey[] = [
 ];
 
 const stageMeta: Record<StageKey, { short: string; label: string }> = {
-  envelope: { short: "1. 🧧 Phong bì", label: "Chặng 1 / 7 — Mở phong bì năm mới" },
-  wrapped: { short: "2. ✨ Năm qua", label: "Chặng 2 / 7 — Nhìn lại năm qua cùng nhau" },
-  letter: { short: "3. 💌 Lời chúc", label: "Chặng 3 / 7 — Lời chúc năm mới" },
-  gallery: { short: "4. 📸 Kỷ niệm", label: "Chặng 4 / 7 — Album khoảnh khắc" },
-  lixi: { short: "5. 🎴 Lì xì 3D", label: "Chặng 5 / 7 — Rút bao lì xì đầu năm" },
-  lanterns: { short: "6. 🏮 Đèn trời", label: "Chặng 6 / 7 — Thả đèn trời điều ước" },
-  fireworks: { short: "7. 🎆 Pháo hoa", label: "Chặng 7 / 7 — Bắn pháo hoa đón giao thừa" },
+  envelope: {
+    short: "🧧 Phong bì",
+    label: "Mở phong bì năm mới",
+  },
+  wrapped: {
+    short: "✨ Năm qua",
+    label: "Nhìn lại năm qua cùng nhau",
+  },
+  letter: { short: "💌 Lời chúc", label: "Lời chúc năm mới" },
+  gallery: { short: "📸 Kỷ niệm", label: "Album khoảnh khắc" },
+  lixi: { short: "🎴 Lì xì", label: " Rút bao lì xì đầu năm" },
+  lanterns: {
+    short: "🏮 Đèn trời",
+    label: "Thả đèn trời điều ước",
+  },
+  fireworks: {
+    short: "🎆 Pháo hoa",
+    label: "Bắn pháo hoa đón giao thừa",
+  },
   admin: { short: "⚙️ Admin", label: "Quản trị Chúc Mừng Năm Mới (tinhger)" },
 };
 
@@ -87,7 +106,11 @@ let slideTimer: number | null = null;
 
 // Lucky red envelopes
 const flippedLixiIndex = ref<number | null>(null);
-const lightboxImage = ref<{ url: string; title: string; subtitle: string } | null>(null);
+const lightboxImage = ref<{
+  url: string;
+  title: string;
+  subtitle: string;
+} | null>(null);
 
 // Sky lanterns
 const newLanternText = ref("");
@@ -149,7 +172,10 @@ async function fetchData() {
     draftUnlockLocal.value = toDatetimeLocalValue(data.greeting.unlockAtUtc);
     updateCountdown();
   } catch (err) {
-    loadError.value = getApiErrorMessage(err, "Không tải được dữ liệu Chúc Mừng Năm Mới.");
+    loadError.value = getApiErrorMessage(
+      err,
+      "Không tải được dữ liệu Chúc Mừng Năm Mới.",
+    );
   } finally {
     loading.value = false;
   }
@@ -178,7 +204,8 @@ function updateCountdown() {
 
 function goStage(stage: StageKey) {
   if (stage === "admin" && !canManage.value) return;
-  if (stage !== "envelope" && stage !== "admin" && !canEnterJourney.value) return;
+  if (stage !== "envelope" && stage !== "admin" && !canEnterJourney.value)
+    return;
   activeStage.value = stage;
 }
 
@@ -268,7 +295,10 @@ const petals = Array.from({ length: 24 }, () => ({
   vx: (Math.random() - 0.5) * 0.0004,
   rot: Math.random() * Math.PI * 2,
   vrot: (Math.random() - 0.5) * 0.025,
-  color: Math.random() > 0.35 ? "rgba(242, 95, 130, 0.28)" : "rgba(251, 191, 36, 0.32)",
+  color:
+    Math.random() > 0.35
+      ? "rgba(242, 95, 130, 0.28)"
+      : "rgba(251, 191, 36, 0.32)",
 }));
 
 function startPetalLoop() {
@@ -276,14 +306,22 @@ function startPetalLoop() {
     const cv = petalCanvas.value;
     if (cv) {
       const rect = cv.parentElement?.getBoundingClientRect();
-      if (rect && (cv.width !== Math.round(rect.width) || cv.height !== Math.round(rect.height))) {
+      if (
+        rect &&
+        (cv.width !== Math.round(rect.width) ||
+          cv.height !== Math.round(rect.height))
+      ) {
         cv.width = Math.max(300, Math.round(rect.width));
         cv.height = Math.max(300, Math.round(rect.height));
       }
       const ctx = cv.getContext("2d");
       if (ctx) {
         ctx.clearRect(0, 0, cv.width, cv.height);
-        if (petalsEnabled.value && activeStage.value !== "fireworks" && activeStage.value !== "lanterns") {
+        if (
+          petalsEnabled.value &&
+          activeStage.value !== "fireworks" &&
+          activeStage.value !== "lanterns"
+        ) {
           for (const p of petals) {
             p.y += p.vy;
             p.x += p.vx + Math.sin(p.y * 8) * 0.00025;
@@ -338,8 +376,8 @@ function syncLanternCanvas() {
   list.forEach((l, i) => {
     lanternObjs.push({
       text: l.text,
-      x: ((0.16 + ((i * 0.23) % 0.68))) * cv.width,
-      y: ((0.22 + ((i * 0.19) % 0.68))) * cv.height,
+      x: (0.16 + ((i * 0.23) % 0.68)) * cv.width,
+      y: (0.22 + ((i * 0.19) % 0.68)) * cv.height,
       vy: 0.28 + Math.random() * 0.24,
       sway: Math.random() * Math.PI * 2,
       scale: 0.88 + Math.random() * 0.24,
@@ -368,7 +406,14 @@ function syncLanternCanvas() {
               l.y = c.height + 40;
               l.x = 0.15 * c.width + Math.random() * 0.7 * c.width;
             }
-            const glow = ctx.createRadialGradient(x, l.y, 4, x, l.y, 42 * l.scale);
+            const glow = ctx.createRadialGradient(
+              x,
+              l.y,
+              4,
+              x,
+              l.y,
+              42 * l.scale,
+            );
             glow.addColorStop(0, "rgba(251, 191, 36, 0.55)");
             glow.addColorStop(0.5, "rgba(244, 63, 94, 0.18)");
             glow.addColorStop(1, "rgba(244, 63, 94, 0)");
@@ -379,7 +424,12 @@ function syncLanternCanvas() {
 
             const lw = 24 * l.scale;
             const lh = 32 * l.scale;
-            const grad = ctx.createLinearGradient(x, l.y - lh / 2, x, l.y + lh / 2);
+            const grad = ctx.createLinearGradient(
+              x,
+              l.y - lh / 2,
+              x,
+              l.y + lh / 2,
+            );
             grad.addColorStop(0, "#fb7185");
             grad.addColorStop(0.55, "#f59e0b");
             grad.addColorStop(1, "#fef08a");
@@ -464,10 +514,17 @@ const fwPalettes: Record<string, string[]> = {
 };
 
 function getPalette() {
-  return fwPalettes[greeting.value?.fireworkTheme ?? "gold-rose"] ?? fwPalettes["gold-rose"];
+  return (
+    fwPalettes[greeting.value?.fireworkTheme ?? "gold-rose"] ??
+    fwPalettes["gold-rose"]
+  );
 }
 
-function launchRocket(tx?: number, ty?: number, shape: "ring" | "heart" = "ring") {
+function launchRocket(
+  tx?: number,
+  ty?: number,
+  shape: "ring" | "heart" = "ring",
+) {
   const cv = fwCanvas.value;
   if (!cv) return;
   const targetX = tx ?? cv.width * (0.16 + Math.random() * 0.68);
@@ -484,13 +541,23 @@ function launchRocket(tx?: number, ty?: number, shape: "ring" | "heart" = "ring"
   });
 }
 
-function explodeRocket(x: number, y: number, baseColor: string, shape: "ring" | "heart") {
+function explodeRocket(
+  x: number,
+  y: number,
+  baseColor: string,
+  shape: "ring" | "heart",
+) {
   const colors = getPalette();
   if (shape === "heart") {
     for (let i = 0; i < 72; i++) {
       const t = (Math.PI * 2 * i) / 72;
       const hx = 16 * Math.pow(Math.sin(t), 3);
-      const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+      const hy = -(
+        13 * Math.cos(t) -
+        5 * Math.cos(2 * t) -
+        2 * Math.cos(3 * t) -
+        Math.cos(4 * t)
+      );
       sparks.push({
         x,
         y,
@@ -517,7 +584,10 @@ function explodeRocket(x: number, y: number, baseColor: string, shape: "ring" | 
       alpha: 1,
       decay: 0.011 + Math.random() * 0.01,
       size: 1.8 + Math.random() * 2.2,
-      color: Math.random() > 0.3 ? baseColor : colors[Math.floor(Math.random() * colors.length)],
+      color:
+        Math.random() > 0.3
+          ? baseColor
+          : colors[Math.floor(Math.random() * colors.length)],
       twinkle: Math.random() > 0.5,
     });
   }
@@ -527,7 +597,15 @@ function launchSalvo() {
   const cv = fwCanvas.value;
   if (!cv) return;
   [0.2, 0.38, 0.58, 0.78].forEach((rx, idx) => {
-    window.setTimeout(() => launchRocket(cv.width * rx, cv.height * (0.2 + Math.random() * 0.2), "ring"), idx * 190);
+    window.setTimeout(
+      () =>
+        launchRocket(
+          cv.width * rx,
+          cv.height * (0.2 + Math.random() * 0.2),
+          "ring",
+        ),
+      idx * 190,
+    );
   });
 }
 
@@ -541,7 +619,11 @@ function onFwClick(e: MouseEvent) {
   const cv = fwCanvas.value;
   if (!cv) return;
   const rect = cv.getBoundingClientRect();
-  launchRocket(e.clientX - rect.left, e.clientY - rect.top, Math.random() > 0.75 ? "heart" : "ring");
+  launchRocket(
+    e.clientX - rect.left,
+    e.clientY - rect.top,
+    Math.random() > 0.75 ? "heart" : "ring",
+  );
 }
 
 function initFwCanvas() {
@@ -567,7 +649,11 @@ function initFwCanvas() {
           autoFwAcc += dt;
           if (autoFwAcc > 48) {
             autoFwAcc = 0;
-            launchRocket(undefined, undefined, Math.random() > 0.8 ? "heart" : "ring");
+            launchRocket(
+              undefined,
+              undefined,
+              Math.random() > 0.8 ? "heart" : "ring",
+            );
           }
 
           for (let i = rockets.length - 1; i >= 0; i--) {
@@ -639,7 +725,11 @@ async function sendThankYou() {
 }
 
 // --- Admin Helpers ---
-async function uploadAdminImage(event: Event, onSuccess: (url: string) => void, key: string) {
+async function uploadAdminImage(
+  event: Event,
+  onSuccess: (url: string) => void,
+  key: string,
+) {
   const input = event.target as HTMLInputElement;
   const file = input.files?.[0];
   if (!file) return;
@@ -695,13 +785,20 @@ async function saveAdmin() {
   try {
     const payload = {
       ...draft.value,
-      unlockAtUtc: draftUnlockLocal.value ? new Date(draftUnlockLocal.value).toISOString() : null,
+      unlockAtUtc: draftUnlockLocal.value
+        ? new Date(draftUnlockLocal.value).toISOString()
+        : null,
     };
-    const { data } = await api.put<{ greeting: NewYearGreeting; message: string }>("/new-year", payload);
+    const { data } = await api.put<{
+      greeting: NewYearGreeting;
+      message: string;
+    }>("/new-year", payload);
     greeting.value = data.greeting;
     draft.value = JSON.parse(JSON.stringify(data.greeting)) as NewYearGreeting;
     draftUnlockLocal.value = toDatetimeLocalValue(data.greeting.unlockAtUtc);
-    isUnlocked.value = !data.greeting.unlockAtUtc || new Date() >= new Date(data.greeting.unlockAtUtc);
+    isUnlocked.value =
+      !data.greeting.unlockAtUtc ||
+      new Date() >= new Date(data.greeting.unlockAtUtc);
     saveMessage.value = "✅ Đã lưu thành công! Nội dung mới đã áp dụng ngay.";
     window.setTimeout(() => (saveMessage.value = ""), 3500);
   } catch (err) {
@@ -728,7 +825,11 @@ onMounted(() => {
   startPetalLoop();
   countdownTimer = window.setInterval(updateCountdown, 1000);
   slideTimer = window.setInterval(() => {
-    if (activeStage.value === "gallery" && slideAuto.value && (greeting.value?.photos.length ?? 0) > 1) {
+    if (
+      activeStage.value === "gallery" &&
+      slideAuto.value &&
+      (greeting.value?.photos.length ?? 0) > 1
+    ) {
       slideProgress.value += 2;
       if (slideProgress.value >= 100) nextPhoto();
     }
@@ -779,20 +880,34 @@ onBeforeUnmount(() => {
       </div>
 
       <!-- Progress Bar -->
-      <div v-if="activeStage !== 'admin'" style="display: flex; flex-direction: column; gap: 6px;">
-        <div style="font-size: 12px; font-weight: 700; color: var(--rose-dark);">
+      <div
+        v-if="activeStage !== 'admin'"
+        style="display: flex; flex-direction: column; gap: 6px"
+      >
+        <div style="font-size: 12px; font-weight: 700; color: var(--rose-dark)">
           {{ stageMeta[activeStage].label }}
         </div>
         <div class="ny-progress-track">
-          <div class="ny-progress-fill" :style="{ width: `${progressPercent}%` }" />
+          <div
+            class="ny-progress-fill"
+            :style="{ width: `${progressPercent}%` }"
+          />
         </div>
       </div>
 
       <!-- Loading / Error -->
-      <div v-if="loading" class="ny-card" style="text-align: center; padding: 48px;">
+      <div
+        v-if="loading"
+        class="ny-card"
+        style="text-align: center; padding: 48px"
+      >
         Đang chuẩn bị không khí năm mới... ✨
       </div>
-      <div v-else-if="loadError" class="ny-card" style="text-align: center; color: #be123c;">
+      <div
+        v-else-if="loadError"
+        class="ny-card"
+        style="text-align: center; color: #be123c"
+      >
         {{ loadError }}
       </div>
 
@@ -800,149 +915,304 @@ onBeforeUnmount(() => {
       <div
         v-else-if="greeting && !greeting.isEnabled && !canManage"
         class="ny-card ny-stage-enter"
-        style="text-align: center; padding: 48px 24px;"
+        style="text-align: center; padding: 48px 24px"
       >
-        <div style="font-size: 46px; margin-bottom: 10px;">🧧</div>
-        <h2 style="margin: 0 0 8px;">Món quà năm mới đang được bí mật chuẩn bị...</h2>
-        <p style="margin: 0; color: var(--muted);">Quay lại sau một chút nhé! 💖</p>
+        <div style="font-size: 46px; margin-bottom: 10px">🧧</div>
+        <h2 style="margin: 0 0 8px">
+          Món quà năm mới đang được bí mật chuẩn bị...
+        </h2>
+        <p style="margin: 0; color: var(--muted)">
+          Quay lại sau một chút nhé! 💖
+        </p>
       </div>
 
       <!-- Main Stages -->
       <template v-else-if="greeting">
         <!-- STAGE 1: ENVELOPE & COUNTDOWN -->
-        <section v-if="activeStage === 'envelope'" class="ny-stage-enter ny-envelope-center">
+        <section
+          v-if="activeStage === 'envelope'"
+          class="ny-stage-enter ny-envelope-center"
+        >
           <span class="ny-badge">✨ {{ greeting.subtitle }}</span>
           <h1 class="ny-hero-title">{{ greeting.title }}</h1>
 
           <div v-if="greeting.unlockAtUtc && !isUnlocked" class="ny-countdown">
-            <div class="ny-cd-box"><div class="ny-cd-val">{{ cd.days }}</div><div class="ny-cd-lbl">Ngày</div></div>
-            <div class="ny-cd-box"><div class="ny-cd-val">{{ cd.hours }}</div><div class="ny-cd-lbl">Giờ</div></div>
-            <div class="ny-cd-box"><div class="ny-cd-val">{{ cd.mins }}</div><div class="ny-cd-lbl">Phút</div></div>
-            <div class="ny-cd-box"><div class="ny-cd-val" style="color: #d97706;">{{ cd.secs }}</div><div class="ny-cd-lbl">Giây</div></div>
+            <div class="ny-cd-box">
+              <div class="ny-cd-val">{{ cd.days }}</div>
+              <div class="ny-cd-lbl">Ngày</div>
+            </div>
+            <div class="ny-cd-box">
+              <div class="ny-cd-val">{{ cd.hours }}</div>
+              <div class="ny-cd-lbl">Giờ</div>
+            </div>
+            <div class="ny-cd-box">
+              <div class="ny-cd-val">{{ cd.mins }}</div>
+              <div class="ny-cd-lbl">Phút</div>
+            </div>
+            <div class="ny-cd-box">
+              <div class="ny-cd-val" style="color: #d97706">{{ cd.secs }}</div>
+              <div class="ny-cd-lbl">Giây</div>
+            </div>
           </div>
 
           <div class="ny-envelope-wrap" :class="{ opened: envelopeOpened }">
             <div class="ny-envelope-body">
               <div class="ny-envelope-flap"><span class="ny-seal">♥</span></div>
-              <div class="ny-peek">💌 Đang mở hành trình năm mới của hai đứa...</div>
+              <div class="ny-peek">
+                💌 Đang mở hành trình năm mới của hai đứa...
+              </div>
 
-              <div style="font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: #fde68a; font-weight: 700;">
+              <div
+                style="
+                  font-size: 11px;
+                  letter-spacing: 0.22em;
+                  text-transform: uppercase;
+                  color: #fde68a;
+                  font-weight: 700;
+                "
+              >
                 Thiệp Chúc Xuân {{ greeting.yearLabel }}
               </div>
-              <div style="font-size: 22px; font-weight: 900; margin-top: 6px;">
+              <div style="font-size: 22px; font-weight: 900; margin-top: 6px">
                 Gửi {{ greeting.receiverDisplayName }} 💖
               </div>
-              <div style="font-size: 13px; opacity: 0.9; margin: 4px 0 18px;">
+              <div style="font-size: 13px; opacity: 0.9; margin: 4px 0 18px">
                 Từ: <strong>{{ greeting.senderDisplayName }}</strong>
               </div>
 
               <button
                 class="ny-btn-gold"
-                style="width: 100%; padding: 13px 18px; font-size: 14px;"
+                style="width: 100%; padding: 13px 18px; font-size: 14px"
                 :disabled="!canEnterJourney"
                 @click="openEnvelope"
               >
-                {{ canEnterJourney ? "✨ Mở Thiệp & Bắt Đầu ✨" : "⏳ Chờ đến giờ giao thừa để mở" }}
+                {{
+                  canEnterJourney
+                    ? "✨ Mở Thiệp & Bắt Đầu ✨"
+                    : "⏳ Chờ đến giờ giao thừa để mở"
+                }}
               </button>
             </div>
           </div>
         </section>
 
         <!-- STAGE 2: YEAR WRAPPED -->
-        <section v-else-if="activeStage === 'wrapped'" class="ny-stage-enter" style="display: flex; flex-direction: column; gap: 16px;">
-          <div class="ny-card" style="display: flex; flex-direction: column; gap: 20px;">
-            <div style="text-align: center;">
+        <section
+          v-else-if="activeStage === 'wrapped'"
+          class="ny-stage-enter"
+          style="display: flex; flex-direction: column; gap: 16px"
+        >
+          <div
+            class="ny-card"
+            style="display: flex; flex-direction: column; gap: 20px"
+          >
+            <div style="text-align: center">
               <div class="ny-badge">✨ NHÌN LẠI NĂM QUA</div>
-              <h2 style="margin: 10px 0 4px; font-size: 24px; font-weight: 900;">Một năm thật đáng nhớ của tụi mình</h2>
+              <h2 style="margin: 10px 0 4px; font-size: 24px; font-weight: 900">
+                Một năm thật đáng nhớ của tụi mình
+              </h2>
             </div>
 
             <div class="ny-stats-grid">
               <div class="ny-stat-card">
-                <div style="font-size: 28px;">💞</div>
+                <div style="font-size: 28px">💞</div>
                 <div class="ny-stat-num">{{ animStats.daysTogether }}</div>
-                <div style="font-size: 12px; color: var(--muted);">Ngày bên nhau</div>
+                <div style="font-size: 12px; color: var(--muted)">
+                  Ngày bên nhau
+                </div>
               </div>
               <div class="ny-stat-card">
-                <div style="font-size: 28px;">📷</div>
+                <div style="font-size: 28px">📷</div>
                 <div class="ny-stat-num">{{ animStats.momentsCount }}</div>
-                <div style="font-size: 12px; color: var(--muted);">Khoảnh khắc đã lưu</div>
+                <div style="font-size: 12px; color: var(--muted)">
+                  Khoảnh khắc đã lưu
+                </div>
               </div>
               <div class="ny-stat-card">
-                <div style="font-size: 28px;">💌</div>
+                <div style="font-size: 28px">💌</div>
                 <div class="ny-stat-num">{{ animStats.interactionsCount }}</div>
-                <div style="font-size: 12px; color: var(--muted);">Tương tác yêu thương</div>
+                <div style="font-size: 12px; color: var(--muted)">
+                  Tương tác yêu thương
+                </div>
               </div>
               <div class="ny-stat-card">
-                <div style="font-size: 28px;">🗺️</div>
+                <div style="font-size: 28px">🗺️</div>
                 <div class="ny-stat-num">{{ animStats.placesCount }}</div>
-                <div style="font-size: 12px; color: var(--muted);">Địa điểm hẹn hò</div>
+                <div style="font-size: 12px; color: var(--muted)">
+                  Địa điểm hẹn hò
+                </div>
               </div>
             </div>
 
-            <div style="padding: 16px; border-radius: 18px; background: linear-gradient(90deg, #fff0f4, #fef3c7); border: 1px solid var(--line); display: flex; align-items: center; gap: 12px;">
-              <span style="font-size: 28px;">🏆</span>
+            <div
+              style="
+                padding: 16px;
+                border-radius: 18px;
+                background: linear-gradient(90deg, #fff0f4, #fef3c7);
+                border: 1px solid var(--line);
+                display: flex;
+                align-items: center;
+                gap: 12px;
+              "
+            >
+              <span style="font-size: 28px">🏆</span>
               <div>
-                <div style="font-size: 12px; font-weight: 700; color: var(--rose-dark);">Kỷ niệm đáng nhớ nhất năm</div>
-                <div style="font-size: 15px; font-weight: 800;">{{ greeting.highlightTitle }}</div>
+                <div
+                  style="
+                    font-size: 12px;
+                    font-weight: 700;
+                    color: var(--rose-dark);
+                  "
+                >
+                  Kỷ niệm đáng nhớ nhất năm
+                </div>
+                <div style="font-size: 15px; font-weight: 800">
+                  {{ greeting.highlightTitle }}
+                </div>
               </div>
             </div>
           </div>
 
           <div class="ny-nav-footer">
-            <button class="ny-btn-ghost" @click="goStage('envelope')">← Phong bì</button>
-            <button class="ny-btn-primary" @click="goStage('letter')">Đọc lời chúc năm mới →</button>
+            <button class="ny-btn-ghost" @click="goStage('envelope')">
+              ← Phong bì
+            </button>
+            <button class="ny-btn-primary" @click="goStage('letter')">
+              Đọc lời chúc năm mới →
+            </button>
           </div>
         </section>
 
         <!-- STAGE 3: GREETING LETTER -->
-        <section v-else-if="activeStage === 'letter'" class="ny-stage-enter" style="display: flex; flex-direction: column; gap: 16px;">
-          <div class="ny-card" style="display: flex; flex-direction: column; gap: 18px;">
-            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 14px;">
+        <section
+          v-else-if="activeStage === 'letter'"
+          class="ny-stage-enter"
+          style="display: flex; flex-direction: column; gap: 16px"
+        >
+          <div
+            class="ny-card"
+            style="display: flex; flex-direction: column; gap: 18px"
+          >
+            <div
+              style="
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                border-bottom: 1px solid var(--line);
+                padding-bottom: 14px;
+              "
+            >
               <div>
-                <div style="font-size: 12px; font-weight: 800; color: var(--rose-dark);">💌 LỜI CHÚC NĂM MỚI</div>
-                <h2 style="margin: 4px 0 0; font-size: 22px; font-weight: 900;">{{ greeting.title }}</h2>
+                <div
+                  style="
+                    font-size: 12px;
+                    font-weight: 800;
+                    color: var(--rose-dark);
+                  "
+                >
+                  💌 LỜI CHÚC NĂM MỚI
+                </div>
+                <h2 style="margin: 4px 0 0; font-size: 22px; font-weight: 900">
+                  {{ greeting.title }}
+                </h2>
               </div>
-              <button class="ny-pill" @click="startTypewriter">✨ Chạy lại hiệu ứng chữ</button>
+              <button class="ny-pill" @click="startTypewriter">
+                ✨ Chạy lại hiệu ứng chữ
+              </button>
             </div>
 
             <p class="ny-letter-text">{{ typedLetter }}</p>
 
             <div v-if="greeting.wishes.length">
-              <div style="font-size: 12px; font-weight: 800; color: var(--rose-dark); margin-bottom: 10px;">
+              <div
+                style="
+                  font-size: 12px;
+                  font-weight: 800;
+                  color: var(--rose-dark);
+                  margin-bottom: 10px;
+                "
+              >
                 🌸 Điều ước năm mới cho hai đứa
               </div>
               <div class="ny-wishes-grid">
-                <div v-for="(w, i) in greeting.wishes" :key="i" class="ny-wish-item">
-                  <span style="font-size: 18px;">{{ w.icon }}</span>
+                <div
+                  v-for="(w, i) in greeting.wishes"
+                  :key="i"
+                  class="ny-wish-item"
+                >
+                  <span style="font-size: 18px">{{ w.icon }}</span>
                   <span>{{ w.text }}</span>
                 </div>
               </div>
             </div>
 
-            <div style="border-top: 1px solid var(--line); padding-top: 12px; font-size: 13px; color: var(--muted);">
-              Ký tên: <strong style="color: var(--rose-dark); font-size: 14px;">{{ greeting.signature }}</strong>
+            <div
+              style="
+                border-top: 1px solid var(--line);
+                padding-top: 12px;
+                font-size: 13px;
+                color: var(--muted);
+              "
+            >
+              Ký tên:
+              <strong style="color: var(--rose-dark); font-size: 14px">{{
+                greeting.signature
+              }}</strong>
             </div>
           </div>
 
           <div class="ny-nav-footer">
-            <button class="ny-btn-ghost" @click="goStage('wrapped')">← Nhìn lại năm qua</button>
-            <button class="ny-btn-primary" @click="goStage('gallery')">Xem album ảnh kỷ niệm →</button>
+            <button class="ny-btn-ghost" @click="goStage('wrapped')">
+              ← Nhìn lại năm qua
+            </button>
+            <button class="ny-btn-primary" @click="goStage('gallery')">
+              Xem album ảnh kỷ niệm →
+            </button>
           </div>
         </section>
 
         <!-- STAGE 4: PHOTO MEMORIES SLIDESHOW -->
-        <section v-else-if="activeStage === 'gallery'" class="ny-stage-enter" style="display: flex; flex-direction: column; gap: 16px;">
-          <div class="ny-card" style="display: flex; flex-direction: column; gap: 16px;">
-            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;">
+        <section
+          v-else-if="activeStage === 'gallery'"
+          class="ny-stage-enter"
+          style="display: flex; flex-direction: column; gap: 16px"
+        >
+          <div
+            class="ny-card"
+            style="display: flex; flex-direction: column; gap: 16px"
+          >
+            <div
+              style="
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+              "
+            >
               <div>
-                <div style="font-size: 12px; font-weight: 800; color: var(--rose-dark);">📸 ALBUM KỶ NIỆM</div>
-                <h2 style="margin: 2px 0 0; font-size: 20px; font-weight: 900;">Những khoảnh khắc đẹp nhất</h2>
+                <div
+                  style="
+                    font-size: 12px;
+                    font-weight: 800;
+                    color: var(--rose-dark);
+                  "
+                >
+                  📸 ALBUM KỶ NIỆM
+                </div>
+                <h2 style="margin: 2px 0 0; font-size: 20px; font-weight: 900">
+                  Những khoảnh khắc đẹp nhất
+                </h2>
               </div>
-              <div style="display: flex; gap: 8px; align-items: center;">
+              <div style="display: flex; gap: 8px; align-items: center">
                 <button class="ny-pill" @click="slideAuto = !slideAuto">
                   {{ slideAuto ? "⏸ Đang tự chạy" : "▶ Tự chạy" }}
                 </button>
-                <span v-if="greeting.photos.length" class="ny-badge">{{ photoIdx + 1 }} / {{ greeting.photos.length }}</span>
+                <span v-if="greeting.photos.length" class="ny-badge"
+                  >{{ photoIdx + 1 }} / {{ greeting.photos.length }}</span
+                >
               </div>
             </div>
 
@@ -956,28 +1226,95 @@ onBeforeUnmount(() => {
                     :alt="currentPhoto.title"
                     class="ny-photo-img"
                   />
-                  <div v-else style="height: 100%; display: grid; place-items: center; color: var(--rose-dark); font-weight: 700;">
+                  <div
+                    v-else
+                    style="
+                      height: 100%;
+                      display: grid;
+                      place-items: center;
+                      color: var(--rose-dark);
+                      font-weight: 700;
+                    "
+                  >
                     📷 Chưa có ảnh — Admin có thể tải ảnh lên ở tab Admin
                   </div>
                 </div>
-                <div class="ny-progress-track" style="height: 4px; margin: 10px 0 8px;">
-                  <div class="ny-progress-fill" :style="{ width: `${slideProgress}%` }" />
+                <div
+                  class="ny-progress-track"
+                  style="height: 4px; margin: 10px 0 8px"
+                >
+                  <div
+                    class="ny-progress-fill"
+                    :style="{ width: `${slideProgress}%` }"
+                  />
                 </div>
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                  <span style="font-size: 12px; font-weight: 700; color: var(--rose-dark);">📅 {{ currentPhoto.date }}</span>
-                  <div style="display: flex; gap: 6px;">
-                    <button class="ny-btn-ghost" style="padding: 4px 10px;" @click="prevPhoto">‹</button>
-                    <button class="ny-btn-ghost" style="padding: 4px 10px;" @click="nextPhoto">›</button>
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                  "
+                >
+                  <span
+                    style="
+                      font-size: 12px;
+                      font-weight: 700;
+                      color: var(--rose-dark);
+                    "
+                    >📅 {{ currentPhoto.date }}</span
+                  >
+                  <div style="display: flex; gap: 6px">
+                    <button
+                      class="ny-btn-ghost"
+                      style="padding: 4px 10px"
+                      @click="prevPhoto"
+                    >
+                      ‹
+                    </button>
+                    <button
+                      class="ny-btn-ghost"
+                      style="padding: 4px 10px"
+                      @click="nextPhoto"
+                    >
+                      ›
+                    </button>
                   </div>
                 </div>
               </div>
 
-              <div style="display: flex; flex-direction: column; gap: 12px;">
-                <div style="padding: 16px; border-radius: 18px; background: #fff8fa; border: 1px solid var(--line);">
-                  <div style="font-size: 12px; font-weight: 700; color: var(--rose-dark);">Ghi chú kỷ niệm</div>
-                  <h3 style="margin: 6px 0; font-size: 17px;">{{ currentPhoto.title }}</h3>
-                  <p style="margin: 0; font-size: 13px; color: var(--muted); line-height: 1.6;">
-                    {{ currentPhoto.caption || "Một khoảnh khắc thật đáng yêu của tụi mình!" }}
+              <div style="display: flex; flex-direction: column; gap: 12px">
+                <div
+                  style="
+                    padding: 16px;
+                    border-radius: 18px;
+                    background: #fff8fa;
+                    border: 1px solid var(--line);
+                  "
+                >
+                  <div
+                    style="
+                      font-size: 12px;
+                      font-weight: 700;
+                      color: var(--rose-dark);
+                    "
+                  >
+                    Ghi chú kỷ niệm
+                  </div>
+                  <h3 style="margin: 6px 0; font-size: 17px">
+                    {{ currentPhoto.title }}
+                  </h3>
+                  <p
+                    style="
+                      margin: 0;
+                      font-size: 13px;
+                      color: var(--muted);
+                      line-height: 1.6;
+                    "
+                  >
+                    {{
+                      currentPhoto.caption ||
+                      "Một khoảnh khắc thật đáng yêu của tụi mình!"
+                    }}
                   </p>
                 </div>
                 <div class="ny-thumbs">
@@ -988,37 +1325,77 @@ onBeforeUnmount(() => {
                     :class="{ active: idx === photoIdx }"
                     @click="selectPhoto(idx)"
                   >
-                    <img v-if="p.imageUrl" :src="resolveMediaUrl(p.imageUrl)" :alt="p.title" />
+                    <img
+                      v-if="p.imageUrl"
+                      :src="resolveMediaUrl(p.imageUrl)"
+                      :alt="p.title"
+                    />
                   </button>
                 </div>
               </div>
             </div>
-            <div v-else style="text-align: center; padding: 36px; color: var(--muted);">
+            <div
+              v-else
+              style="text-align: center; padding: 36px; color: var(--muted)"
+            >
               Chưa có ảnh trong album năm mới.
             </div>
           </div>
 
           <div class="ny-nav-footer">
-            <button class="ny-btn-ghost" @click="goStage('letter')">← Lời chúc</button>
-            <button class="ny-btn-gold" @click="goStage('lixi')">🎴 Rút lì xì đầu năm →</button>
+            <button class="ny-btn-ghost" @click="goStage('letter')">
+              ← Lời chúc
+            </button>
+            <button class="ny-btn-gold" @click="goStage('lixi')">
+              🎴 Rút lì xì đầu năm →
+            </button>
           </div>
         </section>
 
         <!-- STAGE 5: LUCKY RED ENVELOPES 3D (SUPPORTS IMAGE + TEXT!) -->
-        <section v-else-if="activeStage === 'lixi'" class="ny-stage-enter" style="display: flex; flex-direction: column; gap: 16px;">
-          <div class="ny-card" style="display: flex; flex-direction: column; gap: 18px;">
-            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
+        <section
+          v-else-if="activeStage === 'lixi'"
+          class="ny-stage-enter"
+          style="display: flex; flex-direction: column; gap: 16px"
+        >
+          <div
+            class="ny-card"
+            style="display: flex; flex-direction: column; gap: 18px"
+          >
+            <div
+              style="
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+              "
+            >
               <div>
-                <div style="font-size: 12px; font-weight: 800; color: var(--rose-dark);">🎴 RÚT LÌ XÌ & QUẺ ĐẦU NĂM</div>
-                <h2 style="margin: 2px 0 0; font-size: 20px; font-weight: 900;">
+                <div
+                  style="
+                    font-size: 12px;
+                    font-weight: 800;
+                    color: var(--rose-dark);
+                  "
+                >
+                  🎴 RÚT LÌ XÌ & QUẺ ĐẦU NĂM
+                </div>
+                <h2 style="margin: 2px 0 0; font-size: 20px; font-weight: 900">
                   Chạm để mở bao lì xì từ {{ greeting.senderDisplayName }}
                 </h2>
               </div>
-              <button class="ny-pill" @click="resetLixi">🔄 Xáo lại bao lì xì</button>
+              <button class="ny-pill" @click="resetLixi">
+                🔄 Xáo lại bao lì xì
+              </button>
             </div>
 
             <div class="ny-lixi-grid">
-              <div v-for="(item, idx) in greeting.luckyEnvelopes" :key="item.id" class="ny-flip-scene">
+              <div
+                v-for="(item, idx) in greeting.luckyEnvelopes"
+                :key="item.id"
+                class="ny-flip-scene"
+              >
                 <div
                   class="ny-flip-card"
                   :class="{ flipped: flippedLixiIndex === idx }"
@@ -1026,14 +1403,46 @@ onBeforeUnmount(() => {
                 >
                   <!-- Front -->
                   <div class="ny-flip-face ny-flip-front">
-                    <div style="width: 58px; height: 58px; border-radius: 50%; background: rgba(253,224,71,0.2); border: 2px solid rgba(253,224,71,0.8); display: grid; place-items: center; font-size: 30px; margin-bottom: 12px;">
+                    <div
+                      style="
+                        width: 58px;
+                        height: 58px;
+                        border-radius: 50%;
+                        background: rgba(253, 224, 71, 0.2);
+                        border: 2px solid rgba(253, 224, 71, 0.8);
+                        display: grid;
+                        place-items: center;
+                        font-size: 30px;
+                        margin-bottom: 12px;
+                      "
+                    >
                       {{ item.emoji || "🧧" }}
                     </div>
-                    <div style="font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #fde68a; font-weight: 700;">
+                    <div
+                      style="
+                        font-size: 11px;
+                        letter-spacing: 0.16em;
+                        text-transform: uppercase;
+                        color: #fde68a;
+                        font-weight: 700;
+                      "
+                    >
                       Bao Lì Xì #{{ idx + 1 }}
                     </div>
-                    <div style="font-size: 17px; font-weight: 900; margin-top: 4px;">{{ item.label }}</div>
-                    <div style="margin-top: 14px; font-size: 11px; padding: 5px 12px; border-radius: 999px; background: rgba(255,255,255,0.16);">
+                    <div
+                      style="font-size: 17px; font-weight: 900; margin-top: 4px"
+                    >
+                      {{ item.label }}
+                    </div>
+                    <div
+                      style="
+                        margin-top: 14px;
+                        font-size: 11px;
+                        padding: 5px 12px;
+                        border-radius: 999px;
+                        background: rgba(255, 255, 255, 0.16);
+                      "
+                    >
                       Chạm để mở ✨
                     </div>
                   </div>
@@ -1041,30 +1450,68 @@ onBeforeUnmount(() => {
                   <!-- Back: Supports Image, Text, or Both with Pop-in Animation -->
                   <div class="ny-flip-face ny-flip-back">
                     <img
-                      v-if="(item.contentType === 'image' || item.contentType === 'both') && item.imageUrl"
+                      v-if="
+                        (item.contentType === 'image' ||
+                          item.contentType === 'both') &&
+                        item.imageUrl
+                      "
                       :src="resolveMediaUrl(item.imageUrl)"
                       :alt="item.label"
                       class="ny-lixi-reveal-img"
                       @click.stop="openLixiLightbox(item)"
                     />
-                    <div v-else-if="item.contentType === 'image'" style="font-size: 36px;">🎁</div>
+                    <div
+                      v-else-if="item.contentType === 'image'"
+                      style="font-size: 36px"
+                    >
+                      🎁
+                    </div>
 
-                    <template v-if="item.contentType === 'text' || item.contentType === 'both'">
-                      <div style="font-size: 11px; font-weight: 800; color: var(--rose-dark); text-transform: uppercase;">
+                    <template
+                      v-if="
+                        item.contentType === 'text' ||
+                        item.contentType === 'both'
+                      "
+                    >
+                      <div
+                        style="
+                          font-size: 11px;
+                          font-weight: 800;
+                          color: var(--rose-dark);
+                          text-transform: uppercase;
+                        "
+                      >
                         {{ item.label }}
                       </div>
-                      <div style="font-size: 14px; font-weight: 900; line-height: 1.4;">
+                      <div
+                        style="
+                          font-size: 14px;
+                          font-weight: 900;
+                          line-height: 1.4;
+                        "
+                      >
                         {{ item.prizeText }}
                       </div>
-                      <div v-if="item.fortuneText" style="font-size: 12px; color: var(--muted);">
+                      <div
+                        v-if="item.fortuneText"
+                        style="font-size: 12px; color: var(--muted)"
+                      >
                         {{ item.fortuneText }}
                       </div>
                     </template>
 
                     <button
-                      v-if="item.imageUrl && (item.contentType === 'image' || item.contentType === 'both')"
+                      v-if="
+                        item.imageUrl &&
+                        (item.contentType === 'image' ||
+                          item.contentType === 'both')
+                      "
                       class="ny-pill"
-                      style="margin-top: 2px; font-size: 11px; padding: 4px 10px;"
+                      style="
+                        margin-top: 2px;
+                        font-size: 11px;
+                        padding: 4px 10px;
+                      "
                       @click.stop="openLixiLightbox(item)"
                     >
                       🔍 Phóng to ảnh
@@ -1076,29 +1523,79 @@ onBeforeUnmount(() => {
           </div>
 
           <div class="ny-nav-footer">
-            <button class="ny-btn-ghost" @click="goStage('gallery')">← Album ảnh</button>
-            <button class="ny-btn-primary" @click="goStage('lanterns')">🏮 Thả đèn trời điều ước →</button>
+            <button class="ny-btn-ghost" @click="goStage('gallery')">
+              ← Album ảnh
+            </button>
+            <button class="ny-btn-primary" @click="goStage('lanterns')">
+              🏮 Thả đèn trời điều ước →
+            </button>
           </div>
         </section>
 
         <!-- STAGE 6: SKY LANTERNS -->
-        <section v-else-if="activeStage === 'lanterns'" class="ny-stage-enter" style="display: flex; flex-direction: column; gap: 14px;">
+        <section
+          v-else-if="activeStage === 'lanterns'"
+          class="ny-stage-enter"
+          style="display: flex; flex-direction: column; gap: 14px"
+        >
           <div class="ny-night-stage ny-lantern-bg">
             <canvas ref="lanternCanvas" class="ny-stage-canvas" />
 
-            <div class="ny-stage-overlay" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+            <div
+              class="ny-stage-overlay"
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 8px;
+              "
+            >
               <div>
-                <div style="font-size: 11px; font-weight: 800; letter-spacing: 0.16em; color: #fde047;">🏮 THẢ ĐÈN TRỜI ĐIỀU ƯỚC</div>
-                <div style="font-size: 18px; font-weight: 900; color: #fff;">Gửi điều ước năm mới lên bầu trời đêm</div>
+                <div
+                  style="
+                    font-size: 11px;
+                    font-weight: 800;
+                    letter-spacing: 0.16em;
+                    color: #fde047;
+                  "
+                >
+                  🏮 THẢ ĐÈN TRỜI ĐIỀU ƯỚC
+                </div>
+                <div style="font-size: 18px; font-weight: 900; color: #fff">
+                  Gửi điều ước năm mới lên bầu trời đêm
+                </div>
               </div>
-              <span class="ny-pill" style="background: rgba(255,255,255,0.14); color: #fde68a; border-color: rgba(255,255,255,0.2);">
+              <span
+                class="ny-pill"
+                style="
+                  background: rgba(255, 255, 255, 0.14);
+                  color: #fde68a;
+                  border-color: rgba(255, 255, 255, 0.2);
+                "
+              >
                 {{ greeting.lanterns.length }} đèn trời
               </span>
             </div>
 
-            <div class="ny-stage-overlay" style="background: linear-gradient(to top, rgba(0,0,0,0.75), transparent);">
+            <div
+              class="ny-stage-overlay"
+              style="
+                background: linear-gradient(
+                  to top,
+                  rgba(0, 0, 0, 0.75),
+                  transparent
+                );
+              "
+            >
               <form
-                style="display: flex; gap: 8px; flex-wrap: wrap; max-width: 620px; margin: 0 auto;"
+                style="
+                  display: flex;
+                  gap: 8px;
+                  flex-wrap: wrap;
+                  max-width: 620px;
+                  margin: 0 auto;
+                "
                 @submit.prevent="addLanternWish"
               >
                 <input
@@ -1107,9 +1604,19 @@ onBeforeUnmount(() => {
                   maxlength="120"
                   placeholder="Viết điều ước của em cho năm mới..."
                   class="ny-input"
-                  style="flex: 1; min-width: 220px; background: rgba(255,255,255,0.15); color: #fff; border-color: rgba(255,255,255,0.25);"
+                  style="
+                    flex: 1;
+                    min-width: 220px;
+                    background: rgba(255, 255, 255, 0.15);
+                    color: #fff;
+                    border-color: rgba(255, 255, 255, 0.25);
+                  "
                 />
-                <button type="submit" class="ny-btn-gold" :disabled="sendingLantern || !newLanternText.trim()">
+                <button
+                  type="submit"
+                  class="ny-btn-gold"
+                  :disabled="sendingLantern || !newLanternText.trim()"
+                >
                   🏮 {{ sendingLantern ? "Đang thả..." : "Thả đèn lên trời" }}
                 </button>
               </form>
@@ -1117,74 +1624,227 @@ onBeforeUnmount(() => {
           </div>
 
           <div class="ny-nav-footer">
-            <button class="ny-btn-ghost" @click="goStage('lixi')">← Rút lì xì</button>
-            <button class="ny-btn-gold" @click="goStage('fireworks')">🎆 Màn cuối: Bắn pháo hoa →</button>
+            <button class="ny-btn-ghost" @click="goStage('lixi')">
+              ← Rút lì xì
+            </button>
+            <button class="ny-btn-gold" @click="goStage('fireworks')">
+              🎆 Màn cuối: Bắn pháo hoa →
+            </button>
           </div>
         </section>
 
         <!-- STAGE 7: INTERACTIVE 60FPS FIREWORKS -->
-        <section v-else-if="activeStage === 'fireworks'" class="ny-stage-enter" style="display: flex; flex-direction: column; gap: 14px;">
+        <section
+          v-else-if="activeStage === 'fireworks'"
+          class="ny-stage-enter"
+          style="display: flex; flex-direction: column; gap: 14px"
+        >
           <div class="ny-night-stage ny-fw-bg">
-            <canvas ref="fwCanvas" class="ny-stage-canvas" style="cursor: crosshair;" @click="onFwClick" />
+            <canvas
+              ref="fwCanvas"
+              class="ny-stage-canvas"
+              style="cursor: crosshair"
+              @click="onFwClick"
+            />
 
-            <div class="ny-stage-overlay" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; pointer-events: none;">
-              <span class="ny-pill" style="background: rgba(0,0,0,0.45); color: #fbcfe8; border-color: rgba(255,255,255,0.16);">
+            <div
+              class="ny-stage-overlay"
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 8px;
+                pointer-events: none;
+              "
+            >
+              <span
+                class="ny-pill"
+                style="
+                  background: rgba(0, 0, 0, 0.45);
+                  color: #fbcfe8;
+                  border-color: rgba(255, 255, 255, 0.16);
+                "
+              >
                 ✨ Chạm bầu trời để bắn pháo hoa!
               </span>
-              <div style="display: flex; gap: 8px; pointer-events: auto;">
-                <button class="ny-btn-gold" style="padding: 7px 14px; font-size: 12px;" @click="launchSalvo">🎆 Bắn loạt lớn</button>
-                <button class="ny-btn-primary" style="padding: 7px 14px; font-size: 12px;" @click="launchHeart">💖 Pháo trái tim</button>
+              <div style="display: flex; gap: 8px; pointer-events: auto">
+                <button
+                  class="ny-btn-gold"
+                  style="padding: 7px 14px; font-size: 12px"
+                  @click="launchSalvo"
+                >
+                  🎆 Bắn loạt lớn
+                </button>
+                <button
+                  class="ny-btn-primary"
+                  style="padding: 7px 14px; font-size: 12px"
+                  @click="launchHeart"
+                >
+                  💖 Pháo trái tim
+                </button>
               </div>
             </div>
 
-            <div class="ny-stage-overlay" style="text-align: center; pointer-events: none; user-select: none;">
-              <div style="font-size: 12px; letter-spacing: 0.28em; text-transform: uppercase; color: #fde047; font-weight: 800;">
+            <div
+              class="ny-stage-overlay"
+              style="
+                text-align: center;
+                pointer-events: none;
+                user-select: none;
+              "
+            >
+              <div
+                style="
+                  font-size: 12px;
+                  letter-spacing: 0.28em;
+                  text-transform: uppercase;
+                  color: #fde047;
+                  font-weight: 800;
+                "
+              >
                 Happy New Year {{ greeting.yearLabel }}
               </div>
-              <div style="font-size: clamp(24px, 4vw, 38px); font-weight: 900; color: #fff; text-shadow: 0 4px 24px rgba(242,95,130,0.85); margin-top: 4px;">
+              <div
+                style="
+                  font-size: clamp(24px, 4vw, 38px);
+                  font-weight: 900;
+                  color: #fff;
+                  text-shadow: 0 4px 24px rgba(242, 95, 130, 0.85);
+                  margin-top: 4px;
+                "
+              >
                 {{ greeting.title }}
               </div>
-              <p style="color: rgba(255,228,236,0.92); max-width: 480px; margin: 8px auto 0; font-size: 14px;">
+              <p
+                style="
+                  color: rgba(255, 228, 236, 0.92);
+                  max-width: 480px;
+                  margin: 8px auto 0;
+                  font-size: 14px;
+                "
+              >
                 {{ greeting.fireworkSubline }}
               </p>
             </div>
 
-            <div class="ny-stage-overlay" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: linear-gradient(to top, rgba(0,0,0,0.75), transparent);">
-              <button class="ny-pill" style="background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.2);" @click="goStage('lanterns')">
+            <div
+              class="ny-stage-overlay"
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 10px;
+                background: linear-gradient(
+                  to top,
+                  rgba(0, 0, 0, 0.75),
+                  transparent
+                );
+              "
+            >
+              <button
+                class="ny-pill"
+                style="
+                  background: rgba(255, 255, 255, 0.14);
+                  color: #fff;
+                  border-color: rgba(255, 255, 255, 0.2);
+                "
+                @click="goStage('lanterns')"
+              >
                 ← Thả đèn trời
               </button>
-              <button class="ny-btn-primary" :disabled="sendingThankYou" @click="sendThankYou">
-                {{ thankYouSent ? "💖 Đã gửi tim cảm ơn realtime!" : `❤️ Gửi tim cảm ơn đến ${greeting.senderDisplayName}` }}
+              <button
+                class="ny-btn-primary"
+                :disabled="sendingThankYou"
+                @click="sendThankYou"
+              >
+                {{
+                  thankYouSent
+                    ? "💖 Đã gửi lời iu đến ${greeting.senderDisplayName}!"
+                    : `❤️ Gửi lời iu đến ${greeting.senderDisplayName}`
+                }}
               </button>
             </div>
           </div>
         </section>
 
         <!-- STAGE 8: ADMIN PANEL (tinhger) -->
-        <section v-else-if="activeStage === 'admin' && canManage && draft" class="ny-stage-enter ny-card" style="display: flex; flex-direction: column; gap: 18px;">
-          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 14px;">
+        <section
+          v-else-if="activeStage === 'admin' && canManage && draft"
+          class="ny-stage-enter ny-card"
+          style="display: flex; flex-direction: column; gap: 18px"
+        >
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              justify-content: space-between;
+              align-items: center;
+              gap: 12px;
+              border-bottom: 1px solid var(--line);
+              padding-bottom: 14px;
+            "
+          >
             <div>
-              <div style="font-size: 12px; font-weight: 800; color: var(--rose-dark);">👑 QUẢN TRỊ NĂM MỚI — ADMIN (tinhger)</div>
-              <h2 style="margin: 2px 0 0; font-size: 20px; font-weight: 900;">Tùy chỉnh nội dung, ảnh, bao lì xì & pháo hoa</h2>
+              <div
+                style="
+                  font-size: 12px;
+                  font-weight: 800;
+                  color: var(--rose-dark);
+                "
+              >
+                👑 QUẢN TRỊ NĂM MỚI — ADMIN (tinhger)
+              </div>
+              <h2 style="margin: 2px 0 0; font-size: 20px; font-weight: 900">
+                Tùy chỉnh nội dung, ảnh, bao lì xì & pháo hoa
+              </h2>
             </div>
-            <div style="display: flex; gap: 8px;">
-              <button class="ny-btn-ghost" @click="goStage('envelope')">👁️ Xem thử</button>
-              <button class="ny-btn-primary" :disabled="saving" @click="saveAdmin">
+            <div style="display: flex; gap: 8px">
+              <button class="ny-btn-ghost" @click="goStage('envelope')">
+                👁️ Xem thử
+              </button>
+              <button
+                class="ny-btn-primary"
+                :disabled="saving"
+                @click="saveAdmin"
+              >
                 {{ saving ? "Đang lưu..." : "💾 Lưu cấu hình" }}
               </button>
             </div>
           </div>
 
-          <div v-if="saveMessage" style="padding: 10px 14px; border-radius: 14px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 13px; font-weight: 700;">
+          <div
+            v-if="saveMessage"
+            style="
+              padding: 10px 14px;
+              border-radius: 14px;
+              background: #ecfdf5;
+              border: 1px solid #a7f3d0;
+              color: #065f46;
+              font-size: 13px;
+              font-weight: 700;
+            "
+          >
             {{ saveMessage }}
           </div>
 
           <div class="ny-admin-grid">
             <!-- Left: General + Letter + Wishes -->
             <div class="ny-admin-box">
-              <div style="font-weight: 800; color: var(--rose-dark); font-size: 14px;">1. Thông tin chung & Lời chúc</div>
+              <div
+                style="
+                  font-weight: 800;
+                  color: var(--rose-dark);
+                  font-size: 14px;
+                "
+              >
+                1. Thông tin chung & Lời chúc
+              </div>
 
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+              <div
+                style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px"
+              >
                 <label class="ny-field">
                   Năm hiển thị
                   <input v-model="draft.yearLabel" class="ny-input" />
@@ -1208,7 +1868,9 @@ onBeforeUnmount(() => {
                 <input v-model="draft.subtitle" class="ny-input" />
               </label>
 
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+              <div
+                style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px"
+              >
                 <label class="ny-field">
                   Tên người gửi
                   <input v-model="draft.senderDisplayName" class="ny-input" />
@@ -1221,7 +1883,11 @@ onBeforeUnmount(() => {
 
               <label class="ny-field">
                 Giờ mở khóa (để trống = mở ngay)
-                <input v-model="draftUnlockLocal" type="datetime-local" class="ny-input" />
+                <input
+                  v-model="draftUnlockLocal"
+                  type="datetime-local"
+                  class="ny-input"
+                />
               </label>
 
               <label class="ny-field">
@@ -1231,7 +1897,11 @@ onBeforeUnmount(() => {
 
               <label class="ny-field">
                 Nội dung lá thư chúc năm mới (Màn 3)
-                <textarea v-model="draft.letterBody" rows="4" class="ny-textarea" />
+                <textarea
+                  v-model="draft.letterBody"
+                  rows="4"
+                  class="ny-textarea"
+                />
               </label>
 
               <label class="ny-field">
@@ -1239,7 +1909,9 @@ onBeforeUnmount(() => {
                 <input v-model="draft.signature" class="ny-input" />
               </label>
 
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+              <div
+                style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px"
+              >
                 <label class="ny-field">
                   Màu pháo hoa (Màn 7)
                   <select v-model="draft.fireworkTheme" class="ny-select">
@@ -1254,65 +1926,210 @@ onBeforeUnmount(() => {
                 </label>
               </div>
 
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px;">
-                <span style="font-size: 13px; font-weight: 800; color: var(--rose-dark);">Điều ước (Màn 3)</span>
-                <button class="ny-pill" @click="addAdminWish">+ Thêm điều ước</button>
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: center;
+                  margin-top: 4px;
+                "
+              >
+                <span
+                  style="
+                    font-size: 13px;
+                    font-weight: 800;
+                    color: var(--rose-dark);
+                  "
+                  >Điều ước (Màn 3)</span
+                >
+                <button class="ny-pill" @click="addAdminWish">
+                  + Thêm điều ước
+                </button>
               </div>
-              <div v-for="(w, idx) in draft.wishes" :key="idx" style="display: flex; gap: 6px;">
-                <input v-model="w.icon" class="ny-input" style="width: 54px; text-align: center;" />
-                <input v-model="w.text" class="ny-input" style="flex: 1;" />
-                <button class="ny-btn-ghost" style="padding: 6px 10px;" @click="draft.wishes.splice(idx, 1)">✕</button>
+              <div
+                v-for="(w, idx) in draft.wishes"
+                :key="idx"
+                style="display: flex; gap: 6px"
+              >
+                <input
+                  v-model="w.icon"
+                  class="ny-input"
+                  style="width: 54px; text-align: center"
+                />
+                <input v-model="w.text" class="ny-input" style="flex: 1" />
+                <button
+                  class="ny-btn-ghost"
+                  style="padding: 6px 10px"
+                  @click="draft.wishes.splice(idx, 1)"
+                >
+                  ✕
+                </button>
               </div>
             </div>
 
             <!-- Right: Album Photos + Lucky Envelopes (Image / Text / Both) -->
             <div class="ny-admin-box">
-              <div style="display: flex; justify-content: space-between; align-items: center;">
-                <span style="font-weight: 800; color: var(--rose-dark); font-size: 14px;">2. Album ảnh kỷ niệm (Màn 4)</span>
-                <button class="ny-pill" @click="addAdminPhoto">+ Thêm ảnh</button>
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: center;
+                "
+              >
+                <span
+                  style="
+                    font-weight: 800;
+                    color: var(--rose-dark);
+                    font-size: 14px;
+                  "
+                  >2. Album ảnh kỷ niệm (Màn 4)</span
+                >
+                <button class="ny-pill" @click="addAdminPhoto">
+                  + Thêm ảnh
+                </button>
               </div>
 
-              <div style="display: flex; flex-direction: column; gap: 10px; max-height: 290px; overflow-y: auto;">
-                <div v-for="(p, idx) in draft.photos" :key="p.id" class="ny-sub-item">
-                  <div style="display: flex; gap: 8px; align-items: center;">
+              <div
+                style="
+                  display: flex;
+                  flex-direction: column;
+                  gap: 10px;
+                  max-height: 290px;
+                  overflow-y: auto;
+                "
+              >
+                <div
+                  v-for="(p, idx) in draft.photos"
+                  :key="p.id"
+                  class="ny-sub-item"
+                >
+                  <div style="display: flex; gap: 8px; align-items: center">
                     <img
                       v-if="p.imageUrl"
                       :src="resolveMediaUrl(p.imageUrl)"
-                      style="width: 56px; height: 42px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line);"
+                      style="
+                        width: 56px;
+                        height: 42px;
+                        object-fit: cover;
+                        border-radius: 8px;
+                        border: 1px solid var(--line);
+                      "
                     />
-                    <input v-model="p.title" placeholder="Tiêu đề ảnh" class="ny-input" style="flex: 1;" />
-                    <button class="ny-btn-ghost" style="padding: 6px 10px;" @click="draft.photos.splice(idx, 1)">Xóa</button>
+                    <input
+                      v-model="p.title"
+                      placeholder="Tiêu đề ảnh"
+                      class="ny-input"
+                      style="flex: 1"
+                    />
+                    <button
+                      class="ny-btn-ghost"
+                      style="padding: 6px 10px"
+                      @click="draft.photos.splice(idx, 1)"
+                    >
+                      Xóa
+                    </button>
                   </div>
-                  <div style="display: grid; grid-template-columns: 1fr 120px; gap: 6px;">
-                    <input v-model="p.caption" placeholder="Chú thích kỷ niệm" class="ny-input" />
-                    <input v-model="p.date" placeholder="dd/MM/yyyy" class="ny-input" />
+                  <div
+                    style="
+                      display: grid;
+                      grid-template-columns: 1fr 120px;
+                      gap: 6px;
+                    "
+                  >
+                    <input
+                      v-model="p.caption"
+                      placeholder="Chú thích kỷ niệm"
+                      class="ny-input"
+                    />
+                    <input
+                      v-model="p.date"
+                      placeholder="dd/MM/yyyy"
+                      class="ny-input"
+                    />
                   </div>
-                  <div style="display: flex; gap: 6px; align-items: center;">
-                    <input v-model="p.imageUrl" placeholder="URL ảnh hoặc tải ảnh lên..." class="ny-input" style="flex: 1;" />
-                    <label class="ny-pill" style="cursor: pointer;">
-                      {{ uploadingKey === `photo-${idx}` ? "Đang tải..." : "📤 Tải ảnh" }}
+                  <div style="display: flex; gap: 6px; align-items: center">
+                    <input
+                      v-model="p.imageUrl"
+                      placeholder="URL ảnh hoặc tải ảnh lên..."
+                      class="ny-input"
+                      style="flex: 1"
+                    />
+                    <label class="ny-pill" style="cursor: pointer">
+                      {{
+                        uploadingKey === `photo-${idx}`
+                          ? "Đang tải..."
+                          : "📤 Tải ảnh"
+                      }}
                       <input
                         type="file"
                         accept="image/*"
-                        style="display: none;"
-                        @change="uploadAdminImage($event, (url) => (p.imageUrl = url), `photo-${idx}`)"
+                        style="display: none"
+                        @change="
+                          uploadAdminImage(
+                            $event,
+                            (url) => (p.imageUrl = url),
+                            `photo-${idx}`,
+                          )
+                        "
                       />
                     </label>
                   </div>
                 </div>
               </div>
 
-              <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 12px;">
-                <span style="font-weight: 800; color: var(--rose-dark); font-size: 14px;">3. Bao Lì Xì 3D — Ảnh / Nội dung (Màn 5)</span>
-                <button class="ny-pill" @click="addAdminLixi">+ Thêm bao</button>
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: center;
+                  border-top: 1px solid var(--line);
+                  padding-top: 12px;
+                "
+              >
+                <span
+                  style="
+                    font-weight: 800;
+                    color: var(--rose-dark);
+                    font-size: 14px;
+                  "
+                  >3. Bao Lì Xì 3D — Ảnh / Nội dung (Màn 5)</span
+                >
+                <button class="ny-pill" @click="addAdminLixi">
+                  + Thêm bao
+                </button>
               </div>
 
-              <div style="display: flex; flex-direction: column; gap: 10px; max-height: 360px; overflow-y: auto;">
-                <div v-for="(lx, idx) in draft.luckyEnvelopes" :key="lx.id" class="ny-sub-item">
-                  <div style="display: flex; gap: 6px; align-items: center;">
-                    <input v-model="lx.emoji" class="ny-input" style="width: 52px; text-align: center;" />
-                    <input v-model="lx.label" placeholder="Tên bao lì xì" class="ny-input" style="flex: 1;" />
-                    <select v-model="lx.contentType" class="ny-select" style="width: 125px;">
+              <div
+                style="
+                  display: flex;
+                  flex-direction: column;
+                  gap: 10px;
+                  max-height: 360px;
+                  overflow-y: auto;
+                "
+              >
+                <div
+                  v-for="(lx, idx) in draft.luckyEnvelopes"
+                  :key="lx.id"
+                  class="ny-sub-item"
+                >
+                  <div style="display: flex; gap: 6px; align-items: center">
+                    <input
+                      v-model="lx.emoji"
+                      class="ny-input"
+                      style="width: 52px; text-align: center"
+                    />
+                    <input
+                      v-model="lx.label"
+                      placeholder="Tên bao lì xì"
+                      class="ny-input"
+                      style="flex: 1"
+                    />
+                    <select
+                      v-model="lx.contentType"
+                      class="ny-select"
+                      style="width: 125px"
+                    >
                       <option value="both">Ảnh + Chữ</option>
                       <option value="image">Chỉ Ảnh</option>
                       <option value="text">Chỉ Chữ</option>
@@ -1320,7 +2137,7 @@ onBeforeUnmount(() => {
                     <button
                       v-if="draft.luckyEnvelopes.length > 1"
                       class="ny-btn-ghost"
-                      style="padding: 6px 10px;"
+                      style="padding: 6px 10px"
                       @click="draft.luckyEnvelopes.splice(idx, 1)"
                     >
                       ✕
@@ -1328,24 +2145,56 @@ onBeforeUnmount(() => {
                   </div>
 
                   <template v-if="lx.contentType !== 'image'">
-                    <input v-model="lx.prizeText" placeholder="Nội dung quà / lời nhắn khi mở bao..." class="ny-input" />
-                    <input v-model="lx.fortuneText" placeholder="Lời quẻ đầu năm (tuỳ chọn)" class="ny-input" />
+                    <input
+                      v-model="lx.prizeText"
+                      placeholder="Nội dung quà / lời nhắn khi mở bao..."
+                      class="ny-input"
+                    />
+                    <input
+                      v-model="lx.fortuneText"
+                      placeholder="Lời quẻ đầu năm (tuỳ chọn)"
+                      class="ny-input"
+                    />
                   </template>
 
-                  <div v-if="lx.contentType !== 'text'" style="display: flex; gap: 6px; align-items: center;">
+                  <div
+                    v-if="lx.contentType !== 'text'"
+                    style="display: flex; gap: 6px; align-items: center"
+                  >
                     <img
                       v-if="lx.imageUrl"
                       :src="resolveMediaUrl(lx.imageUrl)"
-                      style="width: 44px; height: 44px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line);"
+                      style="
+                        width: 44px;
+                        height: 44px;
+                        object-fit: cover;
+                        border-radius: 8px;
+                        border: 1px solid var(--line);
+                      "
                     />
-                    <input v-model="lx.imageUrl" placeholder="URL ảnh quà / QR lì xì..." class="ny-input" style="flex: 1;" />
-                    <label class="ny-pill" style="cursor: pointer;">
-                      {{ uploadingKey === `lixi-${idx}` ? "Đang tải..." : "📤 Tải ảnh" }}
+                    <input
+                      v-model="lx.imageUrl"
+                      placeholder="URL ảnh quà / QR lì xì..."
+                      class="ny-input"
+                      style="flex: 1"
+                    />
+                    <label class="ny-pill" style="cursor: pointer">
+                      {{
+                        uploadingKey === `lixi-${idx}`
+                          ? "Đang tải..."
+                          : "📤 Tải ảnh"
+                      }}
                       <input
                         type="file"
                         accept="image/*"
-                        style="display: none;"
-                        @change="uploadAdminImage($event, (url) => (lx.imageUrl = url), `lixi-${idx}`)"
+                        style="display: none"
+                        @change="
+                          uploadAdminImage(
+                            $event,
+                            (url) => (lx.imageUrl = url),
+                            `lixi-${idx}`,
+                          )
+                        "
                       />
                     </label>
                   </div>
@@ -1361,11 +2210,18 @@ onBeforeUnmount(() => {
     <div v-if="lightboxImage" class="ny-lightbox" @click="lightboxImage = null">
       <div class="ny-lightbox-card" @click.stop>
         <img :src="lightboxImage.url" :alt="lightboxImage.title" />
-        <h3 style="margin: 12px 0 4px; color: var(--rose-dark);">{{ lightboxImage.title }}</h3>
-        <p v-if="lightboxImage.subtitle" style="margin: 0 0 12px; font-size: 13px; color: var(--muted);">
+        <h3 style="margin: 12px 0 4px; color: var(--rose-dark)">
+          {{ lightboxImage.title }}
+        </h3>
+        <p
+          v-if="lightboxImage.subtitle"
+          style="margin: 0 0 12px; font-size: 13px; color: var(--muted)"
+        >
           {{ lightboxImage.subtitle }}
         </p>
-        <button class="ny-btn-primary" @click="lightboxImage = null">Đóng</button>
+        <button class="ny-btn-primary" @click="lightboxImage = null">
+          Đóng
+        </button>
       </div>
     </div>
   </div>
