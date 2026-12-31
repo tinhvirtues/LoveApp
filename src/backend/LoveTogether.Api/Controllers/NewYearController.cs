@@ -177,9 +177,17 @@ public sealed class NewYearController(
         }
 
         entity.MenuEnabled = request.MenuEnabled;
+        if (request.MenuEnabled)
+        {
+            entity.IsEnabled = true;
+        }
         entity.MenuLabel = Clamp(request.MenuLabel, 40, "Năm mới");
         entity.MenuIcon = Clamp(request.MenuIcon, 16, "🧧");
         entity.EventType = NormalizeEventType(request.EventType);
+        if (entity.UnlockAtUtc.HasValue)
+        {
+            entity.UnlockAtUtc = entity.UnlockAtUtc.Value.ToUniversalTime();
+        }
         entity.UpdatedAtUtc = DateTimeOffset.UtcNow;
 
         await db.SaveChangesAsync();
@@ -276,7 +284,7 @@ public sealed class NewYearController(
         }
 
         entity.IsEnabled = request.IsEnabled;
-        entity.UnlockAtUtc = request.UnlockAtUtc;
+        entity.UnlockAtUtc = request.UnlockAtUtc?.ToUniversalTime();
         entity.YearLabel = Clamp(request.YearLabel, 20, "2027");
         entity.Title = Clamp(request.Title, 200, "Chúc Mừng Năm Mới 2027 🎆");
         entity.Subtitle = Clamp(request.Subtitle, 300, "Món quà năm mới đặc biệt dành riêng cho em");

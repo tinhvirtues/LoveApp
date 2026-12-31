@@ -179,6 +179,9 @@ async function logout() {
   }
 
   auth.logout();
+  love.eventMenu.loaded = false;
+  love.eventMenu.canManage = false;
+  love.eventMenu.error = "";
   router.push("/login");
 }
 

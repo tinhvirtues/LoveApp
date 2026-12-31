@@ -86,7 +86,7 @@ function pickPreset(preset: EventPreset) {
   menuIcon.value = preset.icon;
 }
 
-async function save() {
+async function save(revertOnFail?: boolean) {
   if (!canManage.value || saving.value) return;
   saving.value = true;
   message.value = "";
@@ -98,12 +98,23 @@ async function save() {
       menuIcon: menuIcon.value.trim() || "🧧",
       eventType: eventType.value,
     });
-    message.value = "✅ Đã lưu cấu hình menu sự kiện! Sidebar đã cập nhật ngay.";
-  } catch (err) {
-    error.value = getApiErrorMessage(err, "Không thể lưu cấu hình menu sự kiện.");
+    message.value = menuEnabled.value
+      ? "✅ Đã bật và lưu cấu hình menu sự kiện! Sidebar đã cập nhật ngay."
+      : "✅ Đã ẩn menu sự kiện khỏi Sidebar.";
+  } catch (err: any) {
+    if (revertOnFail) {
+      menuEnabled.value = !menuEnabled.value;
+    }
+    const status = err?.response?.status;
+    const baseMsg = getApiErrorMessage(err, "Không thể lưu cấu hình menu sự kiện.");
+    error.value = status ? `${baseMsg} (HTTP ${status})` : baseMsg;
   } finally {
     saving.value = false;
   }
+}
+
+function onToggleMenuEnabled() {
+  save(true);
 }
 </script>
 
@@ -136,17 +147,26 @@ async function save() {
 
     <div v-else class="event-menu-wrap">
       <!-- Toggle bật/tắt -->
-      <div class="settings-card event-toggle-row">
-        <div>
-          <h3 style="margin: 0 0 4px;">Hiển thị menu trên Sidebar</h3>
-          <p style="margin: 0; font-size: 13px; color: var(--muted);">
-            Khi tắt, mục sự kiện sẽ ẩn khỏi thanh menu của cả hai người (bạn vẫn vào cấu hình lại bất cứ lúc nào).
-          </p>
+      <div class="settings-card">
+        <div class="event-toggle-row">
+          <div>
+            <h3 style="margin: 0 0 4px;">Hiển thị menu trên Sidebar</h3>
+            <p style="margin: 0; font-size: 13px; color: var(--muted);">
+              Khi tắt, mục sự kiện sẽ ẩn khỏi thanh menu của cả hai người (bật/tắt sẽ tự động lưu ngay).
+            </p>
+          </div>
+          <label class="event-switch">
+            <input
+              v-model="menuEnabled"
+              type="checkbox"
+              :disabled="saving"
+              @change="onToggleMenuEnabled"
+            />
+            <span class="event-switch-slider" />
+          </label>
         </div>
-        <label class="event-switch">
-          <input v-model="menuEnabled" type="checkbox" />
-          <span class="event-switch-slider" />
-        </label>
+        <p v-if="message" class="status-ok">{{ message }}</p>
+        <p v-if="error" class="status-err">{{ error }}</p>
       </div>
 
       <!-- Chọn dịp lễ -->
@@ -209,7 +229,7 @@ async function save() {
         <p v-if="error" class="status-err">{{ error }}</p>
 
         <div class="action-row">
-          <button type="button" class="btn-save" :disabled="saving" @click="save">
+          <button type="button" class="btn-save" :disabled="saving" @click="save(false)">
             {{ saving ? "Đang lưu..." : "💾 Lưu cấu hình menu" }}
           </button>
           <RouterLink :to="previewRoute" class="btn-open">

@@ -67,6 +67,6 @@ public sealed record NewYearThankYouRequest(string? Message);
 
 public sealed record UpdateEventMenuRequest(
     bool MenuEnabled,
-    string MenuLabel,
-    string MenuIcon,
-    string EventType);
+    string? MenuLabel,
+    string? MenuIcon,
+    string? EventType);
