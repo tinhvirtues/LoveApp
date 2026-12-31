@@ -1,0 +1,145 @@
+.gift-screen-effect {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  pointer-events: none;
+}
+.gift-screen-effect--firework {
+  background: radial-gradient(
+    ellipse at 50% 70%,
+    rgba(34, 22, 76, 0.8),
+    rgba(8, 10, 29, 0.92)
+  );
+}
+/* Featured effect preview cards — responsive 2-column layout. */
+.effect-showcase {
+  margin: 6px 0 28px;
+}
+.effect-showcase__intro {
+  margin-bottom: 14px;
+}
+.effect-showcase__tag {
+  color: #b9517b;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+.effect-showcase__intro h2 {
+  margin: 5px 0;
+  font-size: clamp(19px, 3vw, 24px);
+  color: #74435d;
+}
+.effect-showcase__intro p {
+  margin: 0;
+  color: #8f7a88;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.effect-showcase__cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.effect-preview-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 19px 17px;
+  border: 1px solid #f0c9dc;
+  border-radius: 22px;
+  text-decoration: none;
+  color: #78445d;
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.16s ease,
+    border-color 0.16s ease;
+  box-shadow: 0 6px 20px rgba(139, 64, 104, 0.06);
+}
+.effect-preview-card--flowers {
+  background: linear-gradient(115deg, #fff5f9, #ffe6f1);
+}
+.effect-preview-card--fireworks {
+  color: #f9e5ff;
+  background: linear-gradient(120deg, #3b2355, #272650 75%, #4f356a);
+  border-color: #5d467b;
+}
+.effect-preview-card:hover,
+.effect-preview-card:focus-visible {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 26px rgba(105, 45, 83, 0.16);
+  border-color: #e39bbb;
+}
+.effect-preview-card:focus-visible {
+  outline: 3px solid #ef91c1;
+  outline-offset: 3px;
+}
+.effect-preview-card__art {
+  font-size: clamp(24px, 4.5vw, 37px);
+  white-space: nowrap;
+  letter-spacing: -8px;
+  padding-right: 8px;
+}
+.effect-preview-card__art > span {
+  display: inline-block;
+  transform: translateY(-12px) rotate(-13deg);
+}
+.effect-preview-card__copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 5px;
+}
+.effect-preview-card__copy strong {
+  font-size: 16px;
+}
+.effect-preview-card__copy small {
+  opacity: 0.78;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.effect-preview-card__action {
+  margin-top: 5px;
+  color: #b1497f;
+  font-size: 12px;
+  font-weight: 800;
+}
+.effect-preview-card--fireworks .effect-preview-card__action {
+  color: #ffd0f1;
+}
+@media (max-width: 730px) {
+  .effect-showcase__cards {
+    grid-template-columns: 1fr;
+  }
+  .effect-preview-card {
+    padding: 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .effect-preview-card {
+    transition: none;
+  }
+  .effect-preview-card:hover {
+    transform: none;
+  }
+}
+
+.gift-screen-message {
+  position: absolute;
+  left: 50%;
+  bottom: 14%;
+  transform: translateX(-50%);
+
+  width: max-content;
+  max-width: 90vw;
+  padding: 14px 20px;
+  border: 1px solid #ffd2df;
+  border-radius: 999px;
+
+  background: rgba(255, 244, 248, 0.94);
+  color: #ab496c;
+  box-shadow: 0 12px 35px rgba(184, 71, 112, 0.17);
+
+  font-weight: 700;
+  text-align: center;
+}

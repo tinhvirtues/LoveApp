@@ -1,0 +1,365 @@
+/* ===== HERO LÃNG MẠN ===== */
+
+.hero-card,
+.hero-content {
+  min-height: 520px;
+}
+
+.hero-content {
+  padding: 36px 24px 34px;
+}
+
+.hero-script {
+  margin: 0 0 28px;
+  max-width: 900px;
+  color: #81445b;
+  font-family: ui-sans-serif, "Times New Roman", serif;
+  font-size: clamp(20px, 2.5vw, 29px);
+  font-style: italic;
+  line-height: 1.45;
+  text-align: center;
+  text-shadow: 0 2px 12px rgba(255, 255, 255, 0.7);
+}
+
+/* ===== HAI NGƯỜI VÀ TRÁI TIM ===== */
+
+.couple-row {
+  width: min(780px, 100%);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 202px minmax(0, 1fr);
+  align-items: center;
+  gap: 26px;
+}
+
+.person-card {
+  min-width: 0;
+  gap: 12px;
+}
+
+.person-avatar {
+  width: 116px;
+  height: 116px;
+  border: 5px solid #fff;
+  background: rgba(255, 255, 255, 0.8);
+  box-shadow:
+    0 14px 35px rgba(91, 57, 86, 0.18),
+    0 0 20px rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(8px);
+}
+
+.person-card strong {
+  max-width: 100%;
+  color: #493348;
+  font-size: 15px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* ===== TRÁI TIM SVG ===== */
+
+.days-heart-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 202px;
+  height: 178px;
+  margin: auto;
+}
+
+.hero-card .days-heart {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 192px;
+  height: 172px;
+  margin: 0;
+  color: #fff;
+  filter: none;
+  animation: heartBreath 3.5s ease-in-out infinite;
+}
+
+/* Vô hiệu hóa trái tim ký tự ở CSS cũ */
+.hero-card .days-heart::before {
+  content: none;
+}
+
+.heart-shape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  filter: drop-shadow(0 12px 16px rgba(231, 70, 120, 0.27))
+    drop-shadow(0 0 12px rgba(255, 135, 177, 0.4));
+}
+
+.hero-card .days-heart .days-count {
+  position: relative;
+  z-index: 1;
+  margin: -10px 0 0;
+  color: white;
+  font-size: 46px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -1px;
+  text-shadow: 0 2px 6px rgba(180, 48, 91, 0.2);
+}
+
+.hero-card .days-heart .days-subtitle {
+  position: relative;
+  z-index: 1;
+  margin-top: 5px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  text-shadow: 0 1px 4px rgba(150, 48, 85, 0.25);
+}
+
+/* Trái tim nhỏ trang trí */
+.heart-spark {
+  position: absolute;
+  z-index: 1;
+  color: #ff77a3;
+  font-size: 27px;
+  text-shadow: 0 4px 12px rgba(247, 82, 135, 0.3);
+  animation: heartFloat 3s ease-in-out infinite;
+}
+
+.heart-spark-left {
+  top: 18px;
+  left: -9px;
+  transform: rotate(-18deg);
+}
+
+.heart-spark-right {
+  right: -7px;
+  bottom: 49px;
+  font-size: 23px;
+  animation-delay: 1s;
+}
+
+/* ===== THẺ LỜI NHẮN GLASSMORPHISM ===== */
+
+.hero-card .hero-quote {
+  position: relative;
+  width: min(490px, 100%);
+  max-width: none;
+  margin-top: 16px;
+  padding: 21px 26px 22px;
+
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 30px;
+
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.86),
+    rgba(255, 230, 241, 0.64)
+  );
+
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+
+  box-shadow:
+    0 16px 38px rgba(103, 69, 108, 0.16),
+    0 0 24px rgba(255, 173, 201, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+
+  text-align: center;
+}
+
+/* Viền bên trong */
+.hero-quote::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: 26px;
+  pointer-events: none;
+}
+
+/* Hoa văn trang trí phía trên */
+.quote-ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.ornament-line {
+  width: 34px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #ed89a8);
+}
+
+.ornament-line:last-child {
+  transform: rotate(180deg);
+}
+
+.ornament-heart {
+  color: #f36b98;
+  font-size: 18px;
+}
+
+/* Lời nhắn chính */
+.hero-card .quote-content {
+  margin: 0;
+  color: #853d5d;
+  font-family: ui-sans-serif, "Times New Roman", serif;
+  font-size: clamp(19px, 2.2vw, 24px);
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* Ngày bắt đầu yêu */
+.love-start-date {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 7px;
+
+  max-width: 100%;
+  margin-top: 16px;
+  padding: 11px 20px;
+
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 999px;
+
+  background: rgba(255, 255, 255, 0.48);
+  color: #99506b;
+
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.love-start-date strong {
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+/* ===== ANIMATION ===== */
+
+@keyframes heartBreath {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.035);
+  }
+}
+
+@keyframes heartFloat {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -7px;
+  }
+}
+
+/* ===== RESPONSIVE MOBILE ===== */
+
+@media (max-width: 700px) {
+  .hero-card,
+  .hero-content {
+    min-height: 0;
+  }
+
+  .hero-content {
+    padding: 28px 14px 34px;
+  }
+
+  .hero-script {
+    margin-bottom: 20px;
+    font-size: 19px;
+  }
+
+  .couple-row {
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(96px, 126px)
+      minmax(0, 1fr);
+    gap: 7px;
+  }
+
+  .person-card {
+    gap: 8px;
+  }
+
+  .person-avatar {
+    width: clamp(66px, 19vw, 86px);
+    height: clamp(66px, 19vw, 86px);
+    border-width: 3px;
+    font-size: 38px;
+  }
+
+  .person-card strong {
+    font-size: 12px;
+  }
+
+  .days-heart-wrap {
+    width: 100%;
+    height: 130px;
+  }
+
+  .hero-card .days-heart {
+    width: 100%;
+    height: 126px;
+  }
+
+  .hero-card .days-heart .days-count {
+    margin-top: 6px;
+    font-size: 30px;
+  }
+
+  .hero-card .days-heart .days-subtitle {
+    margin-top: 3px;
+    font-size: 9px;
+  }
+
+  .heart-spark {
+    font-size: 18px;
+  }
+
+  .heart-spark-left {
+    left: -3px;
+  }
+
+  .heart-spark-right {
+    right: -3px;
+    bottom: 35px;
+  }
+
+  .hero-card .hero-quote {
+    width: 100%;
+    margin-top: 20px;
+    padding: 18px 15px 20px;
+    border-radius: 24px;
+  }
+
+  .hero-card .quote-content {
+    font-size: 19px;
+  }
+
+  .love-start-date {
+    margin-top: 13px;
+    padding: 9px 13px;
+    font-size: 12px;
+  }
+}
+
+/* Người dùng tắt hiệu ứng chuyển động */
+@media (prefers-reduced-motion: reduce) {
+  .hero-card .days-heart,
+  .heart-spark {
+    animation: none;
+  }
+}

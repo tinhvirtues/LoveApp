@@ -1,0 +1,124 @@
+.settings-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 22px;
+  color: #97828c;
+  font-size: 13px;
+}
+.settings-breadcrumb a {
+  color: #cc5276;
+  font-weight: 750;
+}
+.appearance-stack {
+  max-width: 900px;
+  display: grid;
+  gap: 18px;
+}
+.appearance-card {
+  padding: clamp(20px, 4vw, 30px);
+  border: 1px solid #f4dce4;
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 16px 44px rgba(169, 86, 118, 0.09);
+}
+.card-heading {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  margin-bottom: 18px;
+}
+.card-heading > span {
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 17px;
+  background: #ffe7ee;
+  font-size: 25px;
+}
+.card-heading h2 {
+  margin: 2px 0 5px;
+  font-size: 20px;
+}
+.card-heading p,
+.hint {
+  margin: 0;
+  color: #8d7e86;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.background-preview {
+  min-height: 260px;
+  border: 1px solid #f1d7df;
+  border-radius: 20px;
+  background-size: cover;
+  background-position: center;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.35);
+}
+.background-preview.empty,
+.music-preview.empty {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 24px;
+  background: linear-gradient(145deg, #fff0f5, #fff9fb);
+  color: #a27e8f;
+}
+.music-preview {
+  min-height: 88px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  border: 1px solid #f1d7df;
+  border-radius: 18px;
+  background: #fff8fa;
+}
+.music-preview audio {
+  width: 100%;
+}
+.file-input {
+  display: none;
+}
+.card-actions {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.soft-btn,
+.danger-btn {
+  padding: 11px 17px;
+  border-radius: 999px;
+  font-weight: 750;
+  border: 1px solid #efd6df;
+  background: white;
+  color: #755766;
+}
+.soft-btn:hover {
+  background: #fff1f5;
+}
+.danger-btn {
+  color: #c63e62;
+}
+.hint {
+  margin-top: 10px;
+}
+.form-message.error {
+  margin: 0;
+  color: #c62c55;
+  font-weight: 650;
+  font-size: 13px;
+}
+@media (max-width: 600px) {
+  .background-preview {
+    min-height: 190px;
+  }
+  .card-actions {
+    flex-direction: column;
+  }
+  .card-actions button {
+    width: 100%;
+  }
+}

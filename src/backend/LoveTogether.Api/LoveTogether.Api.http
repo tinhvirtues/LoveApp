@@ -1,0 +1,22 @@
+@host = http://localhost:5075
+@token = PASTE_JWT_TOKEN_HERE
+
+### Health
+GET {{host}}/health
+
+### Login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "YOUR_USERNAME",
+  "password": "YOUR_PASSWORD"
+}
+
+### Couple + cấu hình từ PostgreSQL
+GET {{host}}/api/couples/me
+Authorization: Bearer {{token}}
+
+### Interaction history
+GET {{host}}/api/interactions?take=100
+Authorization: Bearer {{token}}

@@ -1,0 +1,12 @@
+.gift-history-link {
+  display: inline-block;
+  margin-top: 7px;
+  color: #d95786;
+  font-size: 13px;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.gift-history-link:hover {
+  text-decoration: underline;
+}

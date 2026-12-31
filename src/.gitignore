@@ -1,0 +1,25 @@
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+
+# .NET
+backend/**/bin/
+backend/**/obj/
+*.user
+*.suo
+
+# VS Code
+.vscode/*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Publish output
+publish/
+backend/LoveTogether.Api/wwwroot/
+
+# Local secret overrides
+frontend/.env.local
+frontend/.env.*.local

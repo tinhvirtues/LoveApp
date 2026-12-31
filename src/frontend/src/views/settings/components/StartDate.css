@@ -1,0 +1,368 @@
+.settings-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 22px;
+  color: #97828c;
+  font-size: 13px;
+}
+
+.settings-breadcrumb a {
+  color: #cc5276;
+  font-weight: 750;
+}
+
+.settings-breadcrumb a:hover {
+  text-decoration: underline;
+}
+
+.settings-breadcrumb span[aria-current] {
+  color: #56414d;
+  font-weight: 650;
+}
+
+.settings-page {
+  width: 100%;
+}
+
+.settings-card {
+  max-width: 750px;
+  padding: clamp(22px, 4vw, 34px);
+  border: 1px solid #f4dce4;
+  border-radius: 26px;
+  background: linear-gradient(150deg, #fff, #fff8fb);
+  box-shadow: 0 16px 44px rgba(169, 86, 118, 0.09);
+}
+
+.settings-heading {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+}
+
+.settings-heading-icon {
+  width: 60px;
+  height: 60px;
+  flex: 0 0 60px;
+  display: grid;
+  place-items: center;
+  border-radius: 19px;
+  background: #ffe5ed;
+  font-size: 29px;
+}
+
+.settings-heading h2 {
+  margin: 0 0 6px;
+  font-size: 21px;
+  color: #3c3340;
+}
+
+.settings-heading p {
+  margin: 0;
+  font-size: 13px;
+  color: #8d7e86;
+  line-height: 1.55;
+}
+
+.settings-couple {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  align-items: center;
+  margin: 25px 0;
+  padding: 18px;
+  border-radius: 18px;
+  background: #fff1f5;
+  color: #b34165;
+  font-weight: 700;
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+
+.settings-form {
+  margin-top: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.settings-form label {
+  color: #594b54;
+  font-weight: 750;
+  font-size: 14px;
+}
+
+/* =========================
+   CUSTOM DATE INPUT
+   ========================= */
+
+.settings-date-input {
+  position: relative;
+  width: 100%;
+  min-height: 50px;
+  border: 1px solid #f1d4df;
+  border-radius: 14px;
+  background: #fff;
+  overflow: hidden;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.settings-date-input:hover:not(.is-disabled) {
+  border-color: #edbdd0;
+}
+
+.settings-date-input:focus-within {
+  border-color: #f27898;
+  box-shadow: 0 0 0 4px rgba(242, 95, 130, 0.1);
+}
+
+.settings-date-input-display {
+  width: 100%;
+  min-height: 50px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #483743;
+  background: transparent;
+  font-size: 14px;
+  line-height: 1.4;
+  pointer-events: none;
+  user-select: none;
+}
+
+.settings-date-input-display > span:first-child {
+  min-width: 0;
+  flex: 1;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.settings-date-input-display .placeholder {
+  color: #aa9aa2;
+  font-weight: 400;
+}
+
+.settings-date-input-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  line-height: 1;
+}
+
+/*
+  Input date thật phủ toàn bộ component.
+  Value thật vẫn giữ dạng YYYY-MM-DD,
+  nhưng phần người dùng nhìn thấy là DD/MM/YYYY.
+*/
+.settings-date-input-native {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* Giữ vùng date picker có thể click tốt trên Chrome/Safari */
+.settings-date-input-native::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.settings-date-input.is-disabled {
+  background: #fff9fb;
+  opacity: 0.65;
+}
+
+.settings-date-input.is-disabled .settings-date-input-native {
+  cursor: not-allowed;
+}
+
+/* =========================
+   DATE PREVIEW
+   ========================= */
+
+.settings-date-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 17px 18px;
+  border-radius: 18px;
+  background: linear-gradient(110deg, #fff1f6, #fff8fb);
+  color: #df4e79;
+}
+
+.settings-date-preview > span {
+  flex: 0 0 auto;
+  font-size: 27px;
+}
+
+.settings-date-preview > div {
+  min-width: 0;
+}
+
+.settings-date-preview small {
+  display: block;
+  margin-bottom: 3px;
+  color: #8d7e86;
+  font-size: 12px;
+}
+
+.settings-date-preview strong {
+  display: block;
+  color: #df4e79;
+  font-size: 21px;
+  line-height: 1.2;
+}
+
+/* =========================
+   SAVED / MESSAGE
+   ========================= */
+
+.settings-saved {
+  margin: 0 0 8px;
+  color: #8d7e86;
+  font-size: 13px;
+}
+
+.settings-saved strong {
+  color: #65545f;
+}
+
+.settings-error,
+.settings-success {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.settings-error {
+  color: #c62c55;
+}
+
+.settings-success {
+  color: #257c53;
+}
+
+/* =========================
+   ACTION BUTTONS
+   ========================= */
+
+.settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 9px;
+}
+
+.settings-actions button {
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    background 0.18s ease,
+    border-color 0.18s ease,
+    opacity 0.18s ease;
+}
+
+.settings-actions button:not(:disabled):active {
+  transform: translateY(1px);
+}
+
+.settings-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.settings-cancel {
+  padding: 11px 18px;
+  border: 1px solid #f2d8e1;
+  border-radius: 999px;
+  background: #fff;
+  color: #866876;
+  font-weight: 700;
+}
+
+.settings-cancel:hover:not(:disabled) {
+  background: #fff0f4;
+  border-color: #efcbd7;
+}
+
+/* =========================
+   LOADING
+   ========================= */
+
+.settings-loading {
+  padding: 50px 0;
+  color: #8d7e86;
+  text-align: center;
+}
+
+/* =========================
+   RESPONSIVE
+   ========================= */
+
+@media (max-width: 520px) {
+  .settings-heading {
+    align-items: flex-start;
+  }
+
+  .settings-heading-icon {
+    width: 52px;
+    height: 52px;
+    flex-basis: 52px;
+    border-radius: 16px;
+    font-size: 25px;
+  }
+
+  .settings-heading h2 {
+    font-size: 18px;
+  }
+
+  .settings-couple {
+    gap: 9px;
+    font-size: 12px;
+  }
+
+  .settings-date-input-display {
+    min-height: 48px;
+    padding: 10px 13px;
+  }
+
+  .settings-date-preview {
+    padding: 15px 16px;
+  }
+
+  .settings-date-preview > span {
+    font-size: 24px;
+  }
+
+  .settings-date-preview strong {
+    font-size: 19px;
+  }
+
+  .settings-actions {
+    flex-direction: column;
+  }
+
+  .settings-actions button {
+    width: 100%;
+  }
+}
