@@ -8,6 +8,7 @@ const love = useLoveStore();
 
 const items = computed(() => [
   { to: "/", icon: "🏠", label: "Trang chủ" },
+  { to: "/new-year", icon: "🧧", label: "Năm mới" },
   { to: "/interactions", icon: "💗", label: "Tương tác" },
   { to: "/history", icon: "🕘", label: "Lịch sử", badge: love.unreadCount },
   { to: "/diary", icon: "📝", label: "Nhật ký" },

@@ -21,6 +21,7 @@ const SettingsGiftsView = () => import("../views/settings/components/Gifts.vue")
 const GiftOpenView = () => import("../views/gifts/open/index.vue");
 const FireworksPreviewView = () => import("../views/gifts/previews/fireworks/index.vue");
 const FlowersPreviewView = () => import("../views/gifts/previews/flowers/index.vue");
+const NewYearView = () => import("../views/new-year/index.vue");
 
 const router = createRouter({
   history: createWebHistory(),
@@ -32,6 +33,7 @@ const router = createRouter({
       children: [
         { path: "", component: HomeView },
         { path: "interactions", component: InteractionView },
+        { path: "new-year", component: NewYearView },
         { path: "fireworks-preview", component: FireworksPreviewView },
         { path: "flowers-preview", component: FlowersPreviewView },
         { path: "history", component: HistoryView },

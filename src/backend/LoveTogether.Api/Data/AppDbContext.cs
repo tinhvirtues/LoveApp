@@ -16,6 +16,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<LovePlaceDiaryLink> LovePlaceDiaryLinks => Set<LovePlaceDiaryLink>();
     public DbSet<LovePlaceMomentLink> LovePlaceMomentLinks => Set<LovePlaceMomentLink>();
     public DbSet<ScheduledGift> ScheduledGifts => Set<ScheduledGift>();
+    public DbSet<NewYearGreeting> NewYearGreetings => Set<NewYearGreeting>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -192,6 +193,30 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             entity.HasOne(x => x.User)
                 .WithMany()
                 .HasForeignKey(x => x.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<NewYearGreeting>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+            entity.HasIndex(x => x.CoupleId).IsUnique();
+            entity.Property(x => x.YearLabel).HasMaxLength(20).IsRequired();
+            entity.Property(x => x.Title).HasMaxLength(200).IsRequired();
+            entity.Property(x => x.Subtitle).HasMaxLength(300).IsRequired();
+            entity.Property(x => x.SenderDisplayName).HasMaxLength(100).IsRequired();
+            entity.Property(x => x.ReceiverDisplayName).HasMaxLength(100).IsRequired();
+            entity.Property(x => x.LetterBody).HasColumnType("text").IsRequired();
+            entity.Property(x => x.Signature).HasMaxLength(200).IsRequired();
+            entity.Property(x => x.HighlightTitle).HasMaxLength(300).IsRequired();
+            entity.Property(x => x.FireworkSubline).HasMaxLength(500).IsRequired();
+            entity.Property(x => x.FireworkTheme).HasMaxLength(30).IsRequired();
+            entity.Property(x => x.WishesJson).HasColumnType("text").IsRequired();
+            entity.Property(x => x.PhotosJson).HasColumnType("text").IsRequired();
+            entity.Property(x => x.LuckyEnvelopesJson).HasColumnType("text").IsRequired();
+            entity.Property(x => x.LanternsJson).HasColumnType("text").IsRequired();
+            entity.HasOne(x => x.Couple)
+                .WithMany()
+                .HasForeignKey(x => x.CoupleId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
     }
