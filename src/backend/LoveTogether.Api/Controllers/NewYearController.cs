@@ -223,8 +223,9 @@ public sealed class NewYearController(
     }
 
     [HttpPost("upload")]
+    [Consumes("multipart/form-data")]
     [RequestSizeLimit(MaxImageBytes)]
-    public async Task<IActionResult> UploadImage([FromForm] IFormFile file)
+    public async Task<IActionResult> UploadImage(IFormFile file)
     {
         var userId = User.GetUserId();
         if (!await CanManageAsync(userId))
