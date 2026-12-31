@@ -33,6 +33,7 @@ onMounted(async () => {
     canScheduleGifts.value = false;
     canManageGifts.value = false;
   }
+  await love.loadEventMenu();
 });
 </script>
 
@@ -150,6 +151,30 @@ onMounted(async () => {
           <div class="tile-value">
             <span>💐 🎆</span>
             <span class="tile-cta">{{ canManageGifts ? "Quản lý →" : "Gửi quà →" }}</span>
+          </div>
+        </div>
+      </RouterLink>
+
+      <RouterLink
+        v-if="love.eventMenu.canManage"
+        to="/settings/event-menu"
+        class="settings-tile settings-tile--active"
+      >
+        <span class="tile-icon" aria-hidden="true">{{ love.eventMenu.menuIcon }}</span>
+
+        <div class="tile-body">
+          <div class="tile-title">
+            <h3>Menu Sự kiện &amp; Dịp lễ</h3>
+            <span class="tile-arrow" aria-hidden="true">↗</span>
+          </div>
+
+          <p>
+            Bật/tắt menu trên Sidebar, đổi tên và giao diện cho Năm mới, Valentine, Trung thu, Noel hoặc Kỷ niệm.
+          </p>
+
+          <div class="tile-value">
+            <span>{{ love.eventMenu.menuEnabled ? "🟢 Đang bật" : "⚪ Đang ẩn" }} · {{ love.eventMenu.menuLabel }}</span>
+            <span class="tile-cta">Cấu hình →</span>
           </div>
         </div>
       </RouterLink>

@@ -1,24 +1,44 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, onMounted } from "vue";
 import { useRoute } from "vue-router";
 import { useLoveStore } from "../stores/love";
 
 const route = useRoute();
 const love = useLoveStore();
 
-const items = computed(() => [
-  { to: "/", icon: "🏠", label: "Trang chủ" },
-  { to: "/new-year", icon: "🧧", label: "Năm mới" },
-  { to: "/interactions", icon: "💗", label: "Tương tác" },
-  { to: "/history", icon: "🕘", label: "Lịch sử", badge: love.unreadCount },
-  { to: "/diary", icon: "📝", label: "Nhật ký" },
-  { to: "/moments", icon: "📷", label: "Khoảnh khắc" },
-  { to: "/love-map", icon: "🗺️", label: "Bản đồ" },
-  { to: "/games", icon: "🎮", label: "Trò chơi" },
-  { to: "/settings", icon: "⚙️", label: "Cài đặt" },
-]);
+onMounted(() => {
+  if (!love.eventMenu.loaded) {
+    love.loadEventMenu();
+  }
+});
 
-const isActive = (to) =>
+const items = computed(() => {
+  const base: Array<{ to: string; icon: string; label: string; badge?: number }> = [
+    { to: "/", icon: "🏠", label: "Trang chủ" },
+  ];
+
+  if (love.eventMenu.menuEnabled) {
+    base.push({
+      to: love.eventMenuRoute,
+      icon: love.eventMenu.menuIcon || "🧧",
+      label: love.eventMenu.menuLabel || "Năm mới",
+    });
+  }
+
+  base.push(
+    { to: "/interactions", icon: "💗", label: "Tương tác" },
+    { to: "/history", icon: "🕘", label: "Lịch sử", badge: love.unreadCount },
+    { to: "/diary", icon: "📝", label: "Nhật ký" },
+    { to: "/moments", icon: "📷", label: "Khoảnh khắc" },
+    { to: "/love-map", icon: "🗺️", label: "Bản đồ" },
+    { to: "/games", icon: "🎮", label: "Trò chơi" },
+    { to: "/settings", icon: "⚙️", label: "Cài đặt" },
+  );
+
+  return base;
+});
+
+const isActive = (to: string) =>
   to === "/" ? route.path === "/" : route.path.startsWith(to);
 </script>
 

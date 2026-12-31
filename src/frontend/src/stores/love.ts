@@ -27,6 +27,16 @@ export const useLoveStore = defineStore("love", {
      * trong cùng một phiên web.
      */
     notifiedInteractionIds: [] as string[],
+
+    // Cấu hình menu sự kiện / dịp lễ động trên Sidebar.
+    eventMenu: {
+      loaded: false,
+      menuEnabled: true,
+      menuLabel: "Năm mới",
+      menuIcon: "🧧",
+      eventType: "new-year" as "new-year" | "valentine" | "christmas" | "mid-autumn" | "anniversary",
+      canManage: false,
+    },
   }),
 
   getters: {
@@ -44,6 +54,11 @@ export const useLoveStore = defineStore("love", {
       Object.fromEntries(
         (state.couple?.interactionTypes || []).map((x) => [x.code, x]),
       ),
+
+    eventMenuRoute: (state) =>
+      state.eventMenu.eventType === "new-year"
+        ? "/new-year"
+        : `/event/${state.eventMenu.eventType}`,
   },
 
   actions: {
@@ -51,6 +66,52 @@ export const useLoveStore = defineStore("love", {
       const { data } = await api.get<Couple>("/couples/me");
 
       this.couple = data;
+    },
+
+    async loadEventMenu() {
+      try {
+        const { data } = await api.get<{
+          menuEnabled: boolean;
+          menuLabel: string;
+          menuIcon: string;
+          eventType: "new-year" | "valentine" | "christmas" | "mid-autumn" | "anniversary";
+          canManage: boolean;
+        }>("/new-year/menu");
+        this.eventMenu = {
+          loaded: true,
+          menuEnabled: data.menuEnabled,
+          menuLabel: data.menuLabel || "Năm mới",
+          menuIcon: data.menuIcon || "🧧",
+          eventType: data.eventType || "new-year",
+          canManage: data.canManage === true,
+        };
+      } catch {
+        this.eventMenu.loaded = true;
+      }
+    },
+
+    async updateEventMenu(payload: {
+      menuEnabled: boolean;
+      menuLabel: string;
+      menuIcon: string;
+      eventType: "new-year" | "valentine" | "christmas" | "mid-autumn" | "anniversary";
+    }) {
+      const { data } = await api.put<{
+        menuEnabled: boolean;
+        menuLabel: string;
+        menuIcon: string;
+        eventType: "new-year" | "valentine" | "christmas" | "mid-autumn" | "anniversary";
+        canManage: boolean;
+      }>("/new-year/menu", payload);
+      this.eventMenu = {
+        loaded: true,
+        menuEnabled: data.menuEnabled,
+        menuLabel: data.menuLabel,
+        menuIcon: data.menuIcon,
+        eventType: data.eventType,
+        canManage: data.canManage === true,
+      };
+      return data;
     },
 
     async updateStartDate(startDate: string) {

@@ -18,10 +18,12 @@ const SettingsStartDateView = () => import("../views/settings/components/StartDa
 const SettingsProfileView = () => import("../views/settings/components/Profile.vue");
 const SettingsAppearanceView = () => import("../views/settings/components/Appearance.vue");
 const SettingsGiftsView = () => import("../views/settings/components/Gifts.vue");
+const SettingsEventMenuView = () => import("../views/settings/components/EventMenu.vue");
 const GiftOpenView = () => import("../views/gifts/open/index.vue");
 const FireworksPreviewView = () => import("../views/gifts/previews/fireworks/index.vue");
 const FlowersPreviewView = () => import("../views/gifts/previews/flowers/index.vue");
 const NewYearView = () => import("../views/new-year/index.vue");
+const HolidayEventView = () => import("../views/holiday-event/index.vue");
 
 const router = createRouter({
   history: createWebHistory(),
@@ -34,6 +36,7 @@ const router = createRouter({
         { path: "", component: HomeView },
         { path: "interactions", component: InteractionView },
         { path: "new-year", component: NewYearView },
+        { path: "event/:type", component: HolidayEventView },
         { path: "fireworks-preview", component: FireworksPreviewView },
         { path: "flowers-preview", component: FlowersPreviewView },
         { path: "history", component: HistoryView },
@@ -52,6 +55,10 @@ const router = createRouter({
         {
           path: "settings/gifts",
           component: SettingsGiftsView,
+        },
+        {
+          path: "settings/event-menu",
+          component: SettingsEventMenuView,
         },
         {
           path: "gifts/received/:id",

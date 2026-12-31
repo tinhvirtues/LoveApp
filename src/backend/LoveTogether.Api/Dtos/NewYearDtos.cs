@@ -64,3 +64,9 @@ public sealed record UpdateNewYearGreetingRequest(
 public sealed record AddNewYearLanternRequest(string Text);
 
 public sealed record NewYearThankYouRequest(string? Message);
+
+public sealed record UpdateEventMenuRequest(
+    bool MenuEnabled,
+    string MenuLabel,
+    string MenuIcon,
+    string EventType);

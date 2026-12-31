@@ -7,6 +7,10 @@ public sealed class NewYearGreeting
     public Couple Couple { get; set; } = null!;
 
     public bool IsEnabled { get; set; } = true;
+    public bool MenuEnabled { get; set; } = true;
+    public string MenuLabel { get; set; } = "Năm mới";
+    public string MenuIcon { get; set; } = "🧧";
+    public string EventType { get; set; } = "new-year";
     public DateTimeOffset? UnlockAtUtc { get; set; }
 
     public string YearLabel { get; set; } = "2027";

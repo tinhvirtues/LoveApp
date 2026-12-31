@@ -200,6 +200,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         {
             entity.HasKey(x => x.Id);
             entity.HasIndex(x => x.CoupleId).IsUnique();
+            entity.Property(x => x.MenuLabel).HasMaxLength(40).IsRequired();
+            entity.Property(x => x.MenuIcon).HasMaxLength(16).IsRequired();
+            entity.Property(x => x.EventType).HasMaxLength(30).IsRequired();
             entity.Property(x => x.YearLabel).HasMaxLength(20).IsRequired();
             entity.Property(x => x.Title).HasMaxLength(200).IsRequired();
             entity.Property(x => x.Subtitle).HasMaxLength(300).IsRequired();

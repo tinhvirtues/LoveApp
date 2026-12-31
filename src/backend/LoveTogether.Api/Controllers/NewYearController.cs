@@ -37,6 +37,10 @@ public sealed class NewYearController(
                 "Id" uuid PRIMARY KEY,
                 "CoupleId" uuid NOT NULL UNIQUE REFERENCES "Couples"("Id") ON DELETE CASCADE,
                 "IsEnabled" boolean NOT NULL DEFAULT TRUE,
+                "MenuEnabled" boolean NOT NULL DEFAULT TRUE,
+                "MenuLabel" character varying(40) NOT NULL DEFAULT 'Năm mới',
+                "MenuIcon" character varying(16) NOT NULL DEFAULT '🧧',
+                "EventType" character varying(30) NOT NULL DEFAULT 'new-year',
                 "UnlockAtUtc" timestamp with time zone NULL,
                 "YearLabel" character varying(20) NOT NULL DEFAULT '2027',
                 "Title" character varying(200) NOT NULL DEFAULT 'Chúc Mừng Năm Mới 2027 🎆',
@@ -54,9 +58,22 @@ public sealed class NewYearController(
                 "LanternsJson" text NOT NULL DEFAULT '[]',
                 "UpdatedAtUtc" timestamp with time zone NOT NULL DEFAULT NOW()
             );
+            ALTER TABLE "NewYearGreetings"
+                ADD COLUMN IF NOT EXISTS "MenuEnabled" boolean NOT NULL DEFAULT TRUE,
+                ADD COLUMN IF NOT EXISTS "MenuLabel" character varying(40) NOT NULL DEFAULT 'Năm mới',
+                ADD COLUMN IF NOT EXISTS "MenuIcon" character varying(16) NOT NULL DEFAULT '🧧',
+                ADD COLUMN IF NOT EXISTS "EventType" character varying(30) NOT NULL DEFAULT 'new-year';
             """);
 
         _tableEnsured = true;
+    }
+
+    private static string NormalizeEventType(string? value)
+    {
+        var t = (value ?? string.Empty).Trim().ToLowerInvariant();
+        return t is "new-year" or "valentine" or "christmas" or "mid-autumn" or "anniversary"
+            ? t
+            : "new-year";
     }
 
     private async Task<bool> CanManageAsync(Guid userId)
@@ -77,6 +94,89 @@ public sealed class NewYearController(
             .Include(c => c.User1)
             .Include(c => c.User2)
             .SingleOrDefaultAsync(c => c.User1Id == userId || c.User2Id == userId);
+
+    [HttpGet("menu")]
+    public async Task<IActionResult> GetMenuSettings()
+    {
+        await EnsureTableExistsAsync();
+
+        var userId = User.GetUserId();
+        var couple = await FindCoupleWithUsersAsync(userId);
+        if (couple is null)
+            return NotFound(new { message = "Chưa ghép đôi tài khoản này." });
+
+        var canManage = await CanManageAsync(userId);
+        var entity = await db.NewYearGreetings.AsNoTracking()
+            .SingleOrDefaultAsync(x => x.CoupleId == couple.Id);
+
+        return Ok(new
+        {
+            menuEnabled = entity?.MenuEnabled ?? true,
+            menuLabel = entity?.MenuLabel ?? "Năm mới",
+            menuIcon = entity?.MenuIcon ?? "🧧",
+            eventType = NormalizeEventType(entity?.EventType),
+            canManage
+        });
+    }
+
+    [HttpPut("menu")]
+    public async Task<IActionResult> UpdateMenuSettings([FromBody] UpdateEventMenuRequest request)
+    {
+        await EnsureTableExistsAsync();
+
+        var userId = User.GetUserId();
+        if (!await CanManageAsync(userId))
+            return Forbid();
+
+        var couple = await FindCoupleWithUsersAsync(userId);
+        if (couple is null)
+            return NotFound(new { message = "Chưa ghép đôi tài khoản này." });
+
+        var entity = await db.NewYearGreetings.SingleOrDefaultAsync(x => x.CoupleId == couple.Id);
+        if (entity is null)
+        {
+            var defaults = await BuildDefaultDtoAsync(couple);
+            entity = new NewYearGreeting
+            {
+                Id = Guid.NewGuid(),
+                CoupleId = couple.Id,
+                IsEnabled = defaults.IsEnabled,
+                YearLabel = defaults.YearLabel,
+                Title = defaults.Title,
+                Subtitle = defaults.Subtitle,
+                SenderDisplayName = defaults.SenderDisplayName,
+                ReceiverDisplayName = defaults.ReceiverDisplayName,
+                LetterBody = defaults.LetterBody,
+                Signature = defaults.Signature,
+                HighlightTitle = defaults.HighlightTitle,
+                FireworkSubline = defaults.FireworkSubline,
+                FireworkTheme = defaults.FireworkTheme,
+                WishesJson = JsonSerializer.Serialize(defaults.Wishes, JsonOptions),
+                PhotosJson = JsonSerializer.Serialize(defaults.Photos, JsonOptions),
+                LuckyEnvelopesJson = JsonSerializer.Serialize(defaults.LuckyEnvelopes, JsonOptions),
+                LanternsJson = JsonSerializer.Serialize(defaults.Lanterns, JsonOptions)
+            };
+            db.NewYearGreetings.Add(entity);
+        }
+
+        entity.MenuEnabled = request.MenuEnabled;
+        entity.MenuLabel = Clamp(request.MenuLabel, 40, "Năm mới");
+        entity.MenuIcon = Clamp(request.MenuIcon, 16, "🧧");
+        entity.EventType = NormalizeEventType(request.EventType);
+        entity.UpdatedAtUtc = DateTimeOffset.UtcNow;
+
+        await db.SaveChangesAsync();
+
+        return Ok(new
+        {
+            message = "Đã lưu cấu hình menu sự kiện.",
+            menuEnabled = entity.MenuEnabled,
+            menuLabel = entity.MenuLabel,
+            menuIcon = entity.MenuIcon,
+            eventType = entity.EventType,
+            canManage = true
+        });
+    }
 
     [HttpGet]
     public async Task<IActionResult> Get()
@@ -113,6 +213,13 @@ public sealed class NewYearController(
             canManage,
             isUnlocked,
             serverUtc = now,
+            menu = new
+            {
+                menuEnabled = entity?.MenuEnabled ?? true,
+                menuLabel = entity?.MenuLabel ?? "Năm mới",
+                menuIcon = entity?.MenuIcon ?? "🧧",
+                eventType = NormalizeEventType(entity?.EventType)
+            },
             stats = new
             {
                 daysTogether,
