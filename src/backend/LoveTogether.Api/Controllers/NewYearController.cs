@@ -26,46 +26,60 @@ public sealed class NewYearController(
         ".jpg", ".jpeg", ".png", ".webp", ".gif"
     };
     private const long MaxImageBytes = 10 * 1024 * 1024;
+    private static readonly SemaphoreSlim TableLock = new(1, 1);
     private static volatile bool _tableEnsured;
 
     private async Task EnsureTableExistsAsync()
     {
         if (_tableEnsured) return;
 
-        await db.Database.ExecuteSqlRawAsync("""
-            CREATE TABLE IF NOT EXISTS "NewYearGreetings" (
-                "Id" uuid PRIMARY KEY,
-                "CoupleId" uuid NOT NULL UNIQUE REFERENCES "Couples"("Id") ON DELETE CASCADE,
-                "IsEnabled" boolean NOT NULL DEFAULT TRUE,
-                "MenuEnabled" boolean NOT NULL DEFAULT TRUE,
-                "MenuLabel" character varying(40) NOT NULL DEFAULT 'Năm mới',
-                "MenuIcon" character varying(16) NOT NULL DEFAULT '🧧',
-                "EventType" character varying(30) NOT NULL DEFAULT 'new-year',
-                "UnlockAtUtc" timestamp with time zone NULL,
-                "YearLabel" character varying(20) NOT NULL DEFAULT '2027',
-                "Title" character varying(200) NOT NULL DEFAULT 'Chúc Mừng Năm Mới 2027 🎆',
-                "Subtitle" character varying(300) NOT NULL DEFAULT 'Món quà năm mới đặc biệt dành riêng cho em',
-                "SenderDisplayName" character varying(100) NOT NULL DEFAULT 'Tinhger',
-                "ReceiverDisplayName" character varying(100) NOT NULL DEFAULT 'Dương Lê',
-                "LetterBody" text NOT NULL DEFAULT '',
-                "Signature" character varying(200) NOT NULL DEFAULT 'Mãi thương em ♥',
-                "HighlightTitle" character varying(300) NOT NULL DEFAULT 'Một năm thật đáng nhớ bên nhau ✨',
-                "FireworkSubline" character varying(500) NOT NULL DEFAULT 'Chúc hai đứa mình một năm mới bình an, rực rỡ và luôn nắm chặt tay nhau!',
-                "FireworkTheme" character varying(30) NOT NULL DEFAULT 'gold-rose',
-                "WishesJson" text NOT NULL DEFAULT '[]',
-                "PhotosJson" text NOT NULL DEFAULT '[]',
-                "LuckyEnvelopesJson" text NOT NULL DEFAULT '[]',
-                "LanternsJson" text NOT NULL DEFAULT '[]',
-                "UpdatedAtUtc" timestamp with time zone NOT NULL DEFAULT NOW()
-            );
-            ALTER TABLE "NewYearGreetings"
-                ADD COLUMN IF NOT EXISTS "MenuEnabled" boolean NOT NULL DEFAULT TRUE,
-                ADD COLUMN IF NOT EXISTS "MenuLabel" character varying(40) NOT NULL DEFAULT 'Năm mới',
-                ADD COLUMN IF NOT EXISTS "MenuIcon" character varying(16) NOT NULL DEFAULT '🧧',
-                ADD COLUMN IF NOT EXISTS "EventType" character varying(30) NOT NULL DEFAULT 'new-year';
-            """);
+        await TableLock.WaitAsync();
+        try
+        {
+            if (_tableEnsured) return;
 
-        _tableEnsured = true;
+            await db.Database.ExecuteSqlRawAsync("""
+                CREATE TABLE IF NOT EXISTS "NewYearGreetings" (
+                    "Id" uuid PRIMARY KEY,
+                    "CoupleId" uuid NOT NULL UNIQUE REFERENCES "Couples"("Id") ON DELETE CASCADE,
+                    "IsEnabled" boolean NOT NULL DEFAULT TRUE,
+                    "MenuEnabled" boolean NOT NULL DEFAULT TRUE,
+                    "MenuLabel" character varying(40) NOT NULL DEFAULT 'Năm mới',
+                    "MenuIcon" character varying(16) NOT NULL DEFAULT '🧧',
+                    "EventType" character varying(30) NOT NULL DEFAULT 'new-year',
+                    "UnlockAtUtc" timestamp with time zone NULL,
+                    "YearLabel" character varying(20) NOT NULL DEFAULT '2027',
+                    "Title" character varying(200) NOT NULL DEFAULT 'Chúc Mừng Năm Mới 2027 🎆',
+                    "Subtitle" character varying(300) NOT NULL DEFAULT 'Món quà năm mới đặc biệt dành riêng cho em',
+                    "SenderDisplayName" character varying(100) NOT NULL DEFAULT 'Tinhger',
+                    "ReceiverDisplayName" character varying(100) NOT NULL DEFAULT 'Dương Lê',
+                    "LetterBody" text NOT NULL DEFAULT '',
+                    "Signature" character varying(200) NOT NULL DEFAULT 'Mãi thương em ♥',
+                    "HighlightTitle" character varying(300) NOT NULL DEFAULT 'Một năm thật đáng nhớ bên nhau ✨',
+                    "FireworkSubline" character varying(500) NOT NULL DEFAULT 'Chúc hai đứa mình một năm mới bình an, rực rỡ và luôn nắm chặt tay nhau!',
+                    "FireworkTheme" character varying(30) NOT NULL DEFAULT 'gold-rose',
+                    "WishesJson" text NOT NULL DEFAULT '[]',
+                    "PhotosJson" text NOT NULL DEFAULT '[]',
+                    "LuckyEnvelopesJson" text NOT NULL DEFAULT '[]',
+                    "LanternsJson" text NOT NULL DEFAULT '[]',
+                    "UpdatedAtUtc" timestamp with time zone NOT NULL DEFAULT NOW()
+                );
+                """);
+
+            await db.Database.ExecuteSqlRawAsync("""
+                ALTER TABLE "NewYearGreetings"
+                    ADD COLUMN IF NOT EXISTS "MenuEnabled" boolean NOT NULL DEFAULT TRUE,
+                    ADD COLUMN IF NOT EXISTS "MenuLabel" character varying(40) NOT NULL DEFAULT 'Năm mới',
+                    ADD COLUMN IF NOT EXISTS "MenuIcon" character varying(16) NOT NULL DEFAULT '🧧',
+                    ADD COLUMN IF NOT EXISTS "EventType" character varying(30) NOT NULL DEFAULT 'new-year';
+                """);
+
+            _tableEnsured = true;
+        }
+        finally
+        {
+            TableLock.Release();
+        }
     }
 
     private static string NormalizeEventType(string? value)
@@ -81,12 +95,15 @@ public sealed class NewYearController(
         if (Guid.TryParse(configuration["Gifts:ManagerUserId"], out var managerId) && managerId == userId)
             return true;
 
-        var username = await db.Users.AsNoTracking()
+        var user = await db.Users.AsNoTracking()
             .Where(u => u.Id == userId)
-            .Select(u => u.Username)
+            .Select(u => new { u.Username, u.DisplayName })
             .FirstOrDefaultAsync();
 
-        return string.Equals(username?.Trim(), "tinhger", StringComparison.OrdinalIgnoreCase);
+        if (user is null) return false;
+
+        return string.Equals(user.Username?.Trim(), "tinhger", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(user.DisplayName?.Trim(), "tinhger", StringComparison.OrdinalIgnoreCase);
     }
 
     private Task<Couple?> FindCoupleWithUsersAsync(Guid userId) =>

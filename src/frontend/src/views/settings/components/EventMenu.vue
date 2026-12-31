@@ -63,11 +63,12 @@ const message = ref("");
 const error = ref("");
 
 const canManage = computed(() => love.eventMenu.canManage);
+const loadError = computed(() => love.eventMenu.error);
 const previewRoute = computed(() =>
   eventType.value === "new-year" ? "/new-year" : `/event/${eventType.value}`,
 );
 
-onMounted(async () => {
+async function reload() {
   loading.value = true;
   await love.loadEventMenu();
   menuEnabled.value = love.eventMenu.menuEnabled;
@@ -75,7 +76,9 @@ onMounted(async () => {
   menuIcon.value = love.eventMenu.menuIcon;
   eventType.value = love.eventMenu.eventType;
   loading.value = false;
-});
+}
+
+onMounted(reload);
 
 function pickPreset(preset: EventPreset) {
   eventType.value = preset.type;
@@ -117,6 +120,13 @@ async function save() {
     </section>
 
     <div v-if="loading" class="settings-card">Đang tải cấu hình...</div>
+
+    <div v-else-if="loadError" class="settings-card" style="display: flex; flex-direction: column; gap: 12px;">
+      <p style="margin: 0; color: #be123c; font-weight: 700;">{{ loadError }}</p>
+      <div>
+        <button type="button" class="btn-save" @click="reload">🔄 Thử tải lại</button>
+      </div>
+    </div>
 
     <div v-else-if="!canManage" class="settings-card">
       <p style="margin: 0; color: var(--muted);">

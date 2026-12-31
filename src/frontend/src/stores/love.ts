@@ -31,6 +31,7 @@ export const useLoveStore = defineStore("love", {
     // Cấu hình menu sự kiện / dịp lễ động trên Sidebar.
     eventMenu: {
       loaded: false,
+      error: "",
       menuEnabled: true,
       menuLabel: "Năm mới",
       menuIcon: "🧧",
@@ -79,14 +80,22 @@ export const useLoveStore = defineStore("love", {
         }>("/new-year/menu");
         this.eventMenu = {
           loaded: true,
+          error: "",
           menuEnabled: data.menuEnabled,
           menuLabel: data.menuLabel || "Năm mới",
           menuIcon: data.menuIcon || "🧧",
           eventType: data.eventType || "new-year",
           canManage: data.canManage === true,
         };
-      } catch {
+      } catch (err: any) {
+        const status = err?.response?.status;
+        const serverMsg = err?.response?.data?.message;
         this.eventMenu.loaded = true;
+        this.eventMenu.error =
+          serverMsg ||
+          (status === 404
+            ? "Backend chưa có API /api/new-year/menu. Hãy rebuild và khởi động lại Backend API."
+            : `Không thể tải cấu hình menu sự kiện (HTTP ${status || "network"}).`);
       }
     },
 
@@ -105,6 +114,7 @@ export const useLoveStore = defineStore("love", {
       }>("/new-year/menu", payload);
       this.eventMenu = {
         loaded: true,
+        error: "",
         menuEnabled: data.menuEnabled,
         menuLabel: data.menuLabel,
         menuIcon: data.menuIcon,
@@ -184,7 +194,11 @@ export const useLoveStore = defineStore("love", {
       this.loading = true;
 
       try {
-        await Promise.all([this.loadCouple(), this.loadHistory()]);
+        await Promise.all([
+          this.loadCouple(),
+          this.loadHistory(),
+          this.loadEventMenu(),
+        ]);
       } finally {
         this.loading = false;
       }
